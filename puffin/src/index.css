@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* 专业工程实验台基础样式与滚动条优化 */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: "JetBrains Mono", "Consolas", "Cascadia Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 工程网格画布背景 */
+.schematic-grid {
+  background-color: #fbfcfe;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+
+/* 护眼深色模式（SCADA 调度室风格）：反转界面外壳与侧栏，保持原理图纸清晰高对比度 */
+html.theme-dark body {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+
+html.theme-dark .bg-slate-100 {
+  background-color: #0f172a !important;
+}
+
+html.theme-dark .bg-slate-200,
+html.theme-dark .bg-slate-200\/80,
+html.theme-dark .bg-slate-200\/90 {
+  background-color: #162235 !important;
+}
+
+html.theme-dark .bg-white,
+html.theme-dark .bg-white\/80,
+html.theme-dark .bg-white\/90 {
+  background-color: #1e293b !important;
+  color: #e2e8f0;
+}
+
+html.theme-dark .bg-slate-50,
+html.theme-dark .bg-slate-50\/90 {
+  background-color: #172336 !important;
+}
+
+html.theme-dark .border-slate-300,
+html.theme-dark .border-slate-200 {
+  border-color: #334155 !important;
+}
+
+html.theme-dark .text-slate-900,
+html.theme-dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.theme-dark .text-slate-700,
+html.theme-dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.theme-dark .text-slate-500,
+html.theme-dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* 护眼深色模式下工程图纸区域微暖护眼柔光，保持国标黑线清晰 */
+html.theme-dark .schematic-grid {
+  background-color: #eef3f9;
+}
+
+/* 故障电流流动虚线动画 */
+@keyframes currentFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.wire-flow {
+  stroke-dasharray: 6 6;
+  animation: currentFlow 0.55s linear infinite;
+}
+
+.wire-flow-fast {
+  stroke-dasharray: 8 4;
+  animation: currentFlow 0.22s linear infinite;
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* 打印实验报告时隐藏导航与工具条，强制浅色白底 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+}
