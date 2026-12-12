@@ -1,14 +1,15 @@
 /**
  * 桌上电网 · 前端登录门禁模块
- * 账号：test / 密码：test
+ * 凭证由 Vite 在开发/构建阶段从 .env 注入至 window.__GRID_AUTH_CONFIG__，不在源码中硬编码
  * - 未登录时在首屏即锁定 HUD 并弹出全屏磨砂登录卡片，防止内容闪现
  * - 登录成功后写入 localStorage，跨 14 个实验路由免重复登录
  * - 在顶栏右侧提供「退出登录」按钮（手机端自动收纳进「更多 ⋯」菜单）
  */
 (() => {
   const AUTH_KEY = 'tabletop-grid-auth-v1';
-  const VALID_USER = 'test';
-  const VALID_PASS = 'test';
+  const cfg = window.__GRID_AUTH_CONFIG__ || {};
+  const VALID_USER = typeof cfg.username === 'string' ? cfg.username : '';
+  const VALID_PASS = typeof cfg.password === 'string' ? cfg.password : '';
 
   function isLoggedIn() {
     try {
@@ -129,6 +130,12 @@
       e.preventDefault();
       const u = userInput.value.trim();
       const p = passInput.value.trim();
+
+      if (!VALID_USER || !VALID_PASS) {
+        window.__gridSfx?.play?.('close');
+        errEl.textContent = '未配置登录凭证，请检查 .env 配置';
+        return;
+      }
 
       if (u === VALID_USER && p === VALID_PASS) {
         setLoggedIn(true);
