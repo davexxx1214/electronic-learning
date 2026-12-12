@@ -1,47 +1,68 @@
 /**
- * 桌上电网 · 前端登录门禁模块
- * 凭证由 Vite 在开发/构建阶段从 .env 注入至 window.__GRID_AUTH_CONFIG__，不在源码中硬编码
- * - 未登录时在首屏即锁定 HUD 并弹出全屏磨砂登录卡片，防止内容闪现
- * - 登录成功后写入 localStorage，跨 14 个实验路由免重复登录
- * - 在顶栏右侧提供「退出登录」按钮（手机端自动收纳进「更多 ⋯」菜单）
+ * 桌上电网登录。标签页仅记录是否需要恢复会话，实际权限由服务器判断。
+ * 验证完成之前不加载沙盘，长时间停留在登录页也不会错过工具栏初始化。
  */
 (() => {
-  const AUTH_KEY = 'tabletop-grid-auth-v1';
-  const cfg = window.__GRID_AUTH_CONFIG__ || {};
-  const VALID_USER = typeof cfg.username === 'string' ? cfg.username : '';
-  const VALID_PASS = typeof cfg.password === 'string' ? cfg.password : '';
+  const TAB = 'tabletop-grid-session-v2';
+  const USERNAME_KEY = 'tabletop-grid-remembered-username';
+  const endpoint = '/api/grid-session';
+  const root = document.documentElement;
+  root.classList.add('auth-locked');
+  let unlocked = false;
 
-  function isLoggedIn() {
+  function rememberSession(active) {
     try {
-      return localStorage.getItem(AUTH_KEY) === '1';
-    } catch {
-      return false;
-    }
-  }
-
-  function setLoggedIn(flag) {
-    try {
-      if (flag) localStorage.setItem(AUTH_KEY, '1');
-      else localStorage.removeItem(AUTH_KEY);
+      if (active) sessionStorage.setItem(TAB, '1');
+      else sessionStorage.removeItem(TAB);
     } catch {}
   }
 
-  // 若未登录，首屏同步加上 auth-locked 类，彻底防止闪屏
-  if (!isLoggedIn()) {
-    document.documentElement.classList.add('auth-locked');
+  function saveUsername(value) {
+    try {
+      if (value) localStorage.setItem(USERNAME_KEY, value);
+      else localStorage.removeItem(USERNAME_KEY);
+    } catch {}
   }
 
-  let overlayEl = null;
+  function request(method, credentials) {
+    return fetch(endpoint, {
+      method,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: credentials ? JSON.stringify(credentials) : undefined,
+    });
+  }
+
+  async function start(response) {
+    // 长期开着的沙盘也按服务器返回的剩余时间重新验证，刷新不会延长会话。
+    const remaining = Number(response.headers.get('X-Session-Remaining'));
+    if (remaining > 0) window.setTimeout(() => location.reload(), remaining * 1000);
+    const entry = document.querySelector('meta[name="grid-entry"]').content;
+    await import(new URL(entry, document.baseURI).href);
+    unlocked = true;
+    rememberSession(true);
+    root.classList.remove('auth-locked');
+    document.dispatchEvent(new Event('grid-unlocked'));
+    let tries = 0;
+    function poll() {
+      if (!mountLogoutButton() && tries++ < 300) window.setTimeout(poll, 100);
+    }
+    poll();
+  }
+
+  async function logout() {
+    unlocked = false;
+    rememberSession(false);
+    root.classList.add('auth-locked');
+    try {
+      await request('DELETE');
+    } finally {
+      location.reload();
+    }
+  }
 
   function showLoginOverlay() {
-    document.documentElement.classList.add('auth-locked');
-    if (overlayEl && document.body.contains(overlayEl)) {
-      overlayEl.classList.remove('auth-leaving');
-      const userInput = overlayEl.querySelector('#auth-username');
-      if (userInput) userInput.focus();
-      return;
-    }
-
     const overlay = document.createElement('div');
     overlay.className = 'auth-overlay';
     overlay.dataset.testid = 'auth-overlay';
@@ -98,6 +119,10 @@
             </div>
           </div>
 
+          <label class="auth-remember">
+            <input type="checkbox" id="auth-remember" data-testid="auth-remember" />
+            记住用户名
+          </label>
           <p class="auth-error" role="alert" aria-live="polite" data-testid="auth-error"></p>
 
           <button type="submit" class="auth-submit" data-testid="auth-submit">登 录</button>
@@ -113,6 +138,14 @@
     const passInput = overlay.querySelector('#auth-password');
     const eyeBtn = overlay.querySelector('.auth-eye');
     const errEl = overlay.querySelector('.auth-error');
+    const rememberUser = overlay.querySelector('#auth-remember');
+    try {
+      userInput.value = localStorage.getItem(USERNAME_KEY) || '';
+      rememberUser.checked = Boolean(userInput.value);
+    } catch {}
+    rememberUser.addEventListener('change', () => {
+      if (!rememberUser.checked) saveUsername('');
+    });
 
     eyeBtn.addEventListener('click', () => {
       const nextType = passInput.type === 'password' ? 'text' : 'password';
@@ -126,40 +159,46 @@
     userInput.addEventListener('input', clearErr);
     passInput.addEventListener('input', clearErr);
 
-    form.addEventListener('submit', (e) => {
+    const submit = form.querySelector('.auth-submit');
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const u = userInput.value.trim();
-      const p = passInput.value.trim();
-
-      if (!VALID_USER || !VALID_PASS) {
-        window.__gridSfx?.play?.('close');
-        errEl.textContent = '未配置登录凭证，请检查 .env 配置';
+      if (submit.disabled) return;
+      clearErr();
+      const username = userInput.value.trim();
+      const password = passInput.value;
+      if (!username || !password) {
+        errEl.textContent = '请输入用户名和密码';
         return;
       }
-
-      if (u === VALID_USER && p === VALID_PASS) {
-        setLoggedIn(true);
-        window.__gridSfx?.play?.('open');
-        document.documentElement.classList.remove('auth-locked');
+      submit.disabled = true;
+      submit.textContent = '正在登录…';
+      try {
+        const response = await request('POST', { username, password });
+        if (response.status === 401) {
+          errEl.textContent = '用户名或密码错误，请重新输入';
+          card.classList.remove('auth-shake');
+          void card.offsetWidth;
+          card.classList.add('auth-shake');
+          passInput.select();
+          passInput.focus();
+          return;
+        }
+        if (response.status !== 204) throw new Error();
+        saveUsername(rememberUser.checked ? username : '');
+        passInput.value = '';
+        await start(response);
         overlay.classList.add('auth-leaving');
-        window.setTimeout(() => {
-          overlay.remove();
-          overlayEl = null;
-        }, 340);
-      } else {
-        window.__gridSfx?.play?.('close');
-        errEl.textContent = '用户名或密码错误，请重新输入';
-        card.classList.remove('auth-shake');
-        void card.offsetWidth;
-        card.classList.add('auth-shake');
-        passInput.select();
-        passInput.focus();
+        window.setTimeout(() => overlay.remove(), 340);
+      } catch {
+        errEl.textContent = '登录服务暂不可用，请稍后刷新重试';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = '登 录';
       }
     });
 
     document.body.appendChild(overlay);
-    overlayEl = overlay;
-    window.setTimeout(() => userInput.focus(), 60);
+    if (matchMedia('(pointer: fine)').matches) (userInput.value ? passInput : userInput).focus();
   }
 
   /** 在顶栏右侧挂载「退出登录」按钮（手机端自动随低频按钮收进「更多 ⋯」菜单） */
@@ -184,8 +223,7 @@
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setLoggedIn(false);
-      showLoginOverlay();
+      void logout();
     });
 
     // 插在「更多」按钮之前，避免破坏手机端最右侧「更多 ⋯」位置
@@ -198,29 +236,21 @@
     return true;
   }
 
-  function initAuth() {
-    if (!isLoggedIn()) {
-      showLoginOverlay();
-    }
-    let tries = 0;
-    const poll = () => {
-      if (mountLogoutButton()) return;
-      if (tries++ < 300) window.setTimeout(poll, 100);
-    };
-    poll();
+  async function initAuth() {
+    try { localStorage.removeItem('tabletop-grid-auth-v1'); } catch {}
+    try {
+      if (sessionStorage.getItem(TAB)) {
+        const response = await request('GET');
+        if (response.status === 204) {
+          await start(response);
+          return;
+        }
+      }
+    } catch {}
+    rememberSession(false);
+    showLoginOverlay();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAuth, { once: true });
-  } else {
-    initAuth();
-  }
-
-  window.__gridAuth = {
-    isLoggedIn,
-    logout: () => {
-      setLoggedIn(false);
-      showLoginOverlay();
-    },
-  };
+  window.__gridAuth = { isLoggedIn: () => unlocked, logout };
+  document.addEventListener('DOMContentLoaded', initAuth, { once: true });
 })();

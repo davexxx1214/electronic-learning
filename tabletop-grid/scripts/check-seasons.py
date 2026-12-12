@@ -1,5 +1,6 @@
 """Run with Python Playwright and Chrome against the local pnpm dev server."""
 from pathlib import Path
+from grid_login import login
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -12,16 +13,8 @@ def check(page):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
-    # Test-only login fixture, isolated to this browser context.
-    page.route("**/themes/auth-config.js", lambda route: route.fulfill(
-        content_type="application/javascript",
-        body="window.__GRID_AUTH_CONFIG__ = {username:'test',password:'test'};",
-    ))
     page.goto(URL)
-    page.locator("#auth-username").fill("test")
-    page.locator("#auth-password").fill("test")
-    page.locator(".auth-submit").click()
-    page.wait_for_selector('#app[data-ready="1"]:not([data-loading])', timeout=45000)
+    login(page)
     trigger = page.get_by_test_id("theme-btn")
     menu = page.get_by_test_id("theme-menu")
     expect(trigger).to_be_visible()

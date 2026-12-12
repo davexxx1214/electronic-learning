@@ -19,9 +19,17 @@ pnpm test
 pnpm check:replica
 ```
 
-`dist/` 包含两个入口以及全部复刻资源，可部署为静态网站。浏览器需要支持 WebGL。学习进度存储在当前站点的 localStorage。
+`dist/` 包含两个入口和实验资源，部署时还需提供登录服务。浏览器需要支持 WebGL。学习进度存储在当前站点的 localStorage。
 
-`public/lab/<实验名>/index.html` 同时提供 14 个可直接访问的实验入口，普通静态服务器也能正确刷新实验页面。Vite 开发模式的 SPA 回退使用根入口中的 `%BASE_URL%` 保持路由正确。
+`public/lab/<实验名>/index.html` 提供 14 个可直接访问的实验入口。Vite 开发模式的 SPA 回退使用根入口中的 `%BASE_URL%` 保持路由正确。
+
+## 登录
+
+开发和预览服务读取 `.env` 的 `VITE_AUTH_USERNAME` 与 `VITE_AUTH_PASSWORD`。首次打开时需要登录，刷新和切换实验时同一标签页可恢复有效会话。会话自登录起有效 24 小时，刷新不会续期，退出会使服务端会话失效。勾选「记住用户名」后，登录成功时会在本机浏览器保存用户名，取消勾选立即清除。此功能不保存密码。账号和密码不写入前端构建。
+
+8145 使用 `server/grid-auth.nginx.conf` 配合 PHP-FPM 8.1。将 `server/` 内文件放到站点根目录以外的同级 `auth/` 目录，保证 PHP 可读、`sessions/` 仅 PHP 用户可读写。发布新静态版本时保留该目录。变更线上凭据时，通过 SSH 标准输入将 `scripts/grid_login.py` 的 `credentials('production')` 返回值以 JSON 传给服务器上的 `php provision.php`。仅保存用户名和密码哈希。不要将凭据写入命令行、Git 或日志。
+
+启动开发服务器后可运行 `python -B scripts/check-login.py`，使用本地账号验证登录、深链接、刷新和退出。测试依赖 Python Playwright 和 Chrome。
 
 ## 沙盘四季
 
@@ -30,6 +38,12 @@ pnpm check:replica
 可用 `?theme=spring`、`?theme=summer`、`?theme=autumn` 或 `?theme=winter` 指定打开页面时的季节。四季效果由 `public/replica/themes/theme-runtime.js` 和 `themes.css` 提供。
 
 启动 `pnpm dev` 后，安装了 Python Playwright 和 Chrome 的环境可运行 `python scripts/check-seasons.py`，检查季节切换、场景还原、偏好保存及菜单布局。截图输出至 `.cache/seasons/`。
+
+## 手机界面
+
+手机竖屏时，上方可拖动沙盘，下方可纵向滚动浏览全部实验。点「实验目录」可展开或收起目录。实验页上方显示当前步骤，点箭头查看完整任务和提示。横屏沿用桌面工具栏，可点章节查看实验。旋转设备时保持当前实验和操作状态。
+
+启动开发服务器后，运行 `python scripts/check-mobile-layout.py`，用 Chrome 触屏模拟检查目录、合闸、旋转、隐藏与恢复界面，以及 14 个实验在两种竖屏尺寸下的标签布局。依赖 Python Playwright 和 Chrome，截图保存在 `.cache/mobile-layout/`。
 
 ## 文件与更新
 

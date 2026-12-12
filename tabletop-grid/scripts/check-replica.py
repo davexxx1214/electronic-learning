@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
+from urllib.error import HTTPError
 import argparse
 import json
 import re
@@ -40,14 +41,23 @@ def main():
         path = sync.ROOT / "public" / relative / "index.html"
         text = path.read_text(encoding="utf-8")
         assert 'name="lab-root" content="../../"' in text
+        assert 'name="grid-entry"' in text and 'themes/auth-gate.js' in text
+        assert 'auth-config.js' not in text
         for value in re.findall(r'''(?:src|href)=["'](../../replica/[^"']+)''', text):
             assert (path.parent / value).is_file(), f"Missing deep-link asset: {value}"
         http_paths.append((relative, None))
     if args.url:
         for relative, digest in http_paths:
-            with urlopen(args.url.rstrip("/") + "/" + relative, timeout=10) as response:
+            try:
+                response = urlopen(args.url.rstrip("/") + "/" + relative, timeout=10)
+            except HTTPError as exc:
+                if relative.endswith(".js") and exc.code == 401:
+                    continue
+                raise
+            with response:
                 body = response.read()
                 assert response.status == 200
+                assert not relative.endswith(".js"), f"Unauthenticated script access: {relative}"
                 if digest:
                     assert sha256(body).hexdigest() == digest, f"Incorrect HTTP resource: {relative}"
                 else:

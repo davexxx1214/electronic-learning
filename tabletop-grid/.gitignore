@@ -4,3 +4,6 @@ dist/
 config.yaml
 .DS_Store
 src/components/scene/local-models/
+server/credentials.json
+server/sessions/
+scripts/__pycache__/

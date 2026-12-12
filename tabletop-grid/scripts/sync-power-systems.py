@@ -75,13 +75,20 @@ def main():
     legacy = ROOT / "legacy.html"
     if not legacy.exists():
         legacy.write_bytes((ROOT / "index.html").read_bytes())
-    local = html.replace('"./assets/', '"/replica/assets/')
-    local = local.replace('name="lab-root" content="./"', 'name="lab-root" content="%BASE_URL%"')
-    (ROOT / "index.html").write_text(local, encoding="utf-8")
-    # The original server supplies a different base at /lab/<slug>/. Emit these
-    # entries too so bookmarks and refresh work on ordinary static hosting.
-    deep = html.replace('name="lab-root" content="./"', 'name="lab-root" content="../../"')
-    deep = deep.replace('"./assets/', '"../../replica/assets/')
+    # Refresh hashed bundle names while retaining the local login and mobile UI.
+    entry_js = re.search(r'\./assets/(main-[\w-]+\.js)', html)
+    entry_css = re.search(r'\./assets/(main-[\w-]+\.css)', html)
+    if not entry_js or not entry_css:
+        raise ValueError("Unexpected entry layout. Local login pages were preserved.")
+    template = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert 'name="grid-entry"' in template and "themes/auth-gate.js" in template
+    for asset, ext in ((entry_js, "js"), (entry_css, "css")):
+        template, count = re.subn(r"/replica/assets/main-[\w-]+\." + ext,
+                                  "/replica/assets/" + asset[1], template)
+        assert count == 1
+    (ROOT / "index.html").write_text(template, encoding="utf-8")
+    deep = template.replace('content="%BASE_URL%"', 'content="../../"')
+    deep = deep.replace('"/replica/', '"../../replica/')
     for slug in SLUGS:
         entry = ROOT / "public" / "lab" / slug / "index.html"
         entry.parent.mkdir(parents=True, exist_ok=True)

@@ -405,5 +405,5 @@
     set: id => setSeason(find(id) || SEASONS[0]),
     cycle: () => setSeason(SEASONS[(SEASONS.indexOf(current) + 1) % SEASONS.length]),
   };
-  document.addEventListener('DOMContentLoaded', init, { once: true });
+  document.addEventListener('grid-unlocked', init, { once: true });
 })();

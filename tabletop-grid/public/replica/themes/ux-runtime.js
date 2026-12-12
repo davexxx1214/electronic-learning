@@ -263,6 +263,7 @@
       const label = srcBtn.getAttribute('aria-label') || srcBtn.title || '功能';
       const item = document.createElement('button');
       item.type = 'button';
+      item.disabled = srcBtn.disabled;
       item.className = 'mob-more-item' + (srcBtn.classList.contains('on') ? ' is-on' : '');
 
       const icoSpan = document.createElement('span');
@@ -356,32 +357,219 @@
     moreMenu = menu;
   }
 
-  /** 窄屏进入实验时自动折叠任务卡，避免遮挡中央沙盘 */
-  function autoFoldTaskOnMobile() {
-    if (window.innerWidth > 680) return;
-    const hud = document.getElementById('hud');
-    if (!hud || hud.getAttribute('data-mode') !== 'lab') return;
-    const task = hud.querySelector('.task');
-    if (task && !task.classList.contains('folded')) {
-      const foldBtn = task.querySelector('.task-fold');
-      if (foldBtn) {
-        foldBtn.click();
-      } else {
-        task.classList.add('folded');
+  const portrait = matchMedia('(orientation: portrait) and (max-width: 767px)');
+
+  function installPortraitLayout(lab) {
+    const { hud, stage, hubFoot } = lab;
+    const root = hud.el;
+    // 竖屏聚焦河谷、发电厂和城镇，横屏恢复全景。
+    const overview = { target: [0, -2, 14], dist: 432, az: .2, el: .4, focusRange: 48, blur: 62 };
+    const valley = { target: [-49, 1, 35], dist: 195, az: -.14, el: .65, focusRange: 57, blur: 30 };
+    let valleyActive = false;
+    function frameHub() {
+      if (lab.slug || root.matches('.photo,.finale') || lab.flags.phone) return;
+      if (!portrait.matches && !valleyActive) return;
+      valleyActive = portrait.matches;
+      stage.setView(valleyActive ? valley : overview);
+    }
+    // refreshHub 在进度变化时重建目录。始终复用原实验按钮、印章和事件。
+    function prepareCatalog() {
+      if (!portrait.matches || hubFoot.querySelector('.mob-catalog')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mob-catalog';
+      button.dataset.testid = 'mobile-catalog';
+      const nav = hubFoot.querySelector('.chapters');
+      nav.id = 'lab-catalog';
+      button.setAttribute('aria-controls', nav.id);
+      button.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+        <strong>实验目录</strong><span class="num"></span>
+        <svg class="expand-icon" width="26" height="26" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m6 15 6-6 6 6"/></svg>`;
+      button.querySelector('.num').textContent = hubFoot.querySelector('[data-testid="progress"]').textContent;
+      function expand(on) {
+        hubFoot.classList.toggle('expanded', on);
+        button.setAttribute('aria-expanded', String(on));
+        button.setAttribute('aria-label', on ? '收起实验目录' : '展开实验目录');
+      }
+      expand(hubFoot.classList.contains('expanded'));
+      button.addEventListener('click', () => expand(!hubFoot.classList.contains('expanded')));
+      hubFoot.prepend(button);
+    }
+    new MutationObserver(prepareCatalog).observe(hubFoot, { childList: true });
+
+    function syncLayout() {
+      closeMoreMenu();
+      prepareCatalog();
+      root.dataset.lab = lab.slug || '';
+      if (root.dataset.mode === 'hub') frameHub();
+      else valleyActive = false;
+      if (root.dataset.mode === 'lab') {
+        if (portrait.matches || hud.taskCard.hasAttribute('data-auto-fold')) {
+          hud.setFolded(portrait.matches);
+          hud.taskCard.toggleAttribute('data-auto-fold', portrait.matches);
+        }
       }
     }
+    portrait.addEventListener('change', syncLayout);
+    new MutationObserver(syncLayout).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    hud.foldBtn.addEventListener('click', () => hud.taskCard.removeAttribute('data-auto-fold'));
+    // 结束演示时回到河谷；竖屏仍可从目录直接选实验。
+    let attracting = root.classList.contains('attract');
+    new MutationObserver(() => {
+      const active = root.classList.contains('attract');
+      if (attracting && !active && portrait.matches) frameHub();
+      attracting = active;
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    const landscape = matchMedia('(orientation: landscape) and (max-height: 520px)');
+    document.addEventListener('click', e => {
+      if (!landscape.matches) return;
+      const chapter = e.target.closest('.chapter h4')?.parentElement;
+      const open = hubFoot.querySelector('.mobile-open');
+      open?.classList.remove('mobile-open');
+      if (chapter && chapter !== open) chapter.classList.add('mobile-open');
+    }, true);
+    // 触屏没有 H / Esc 键，隐藏 HUD 后仍提供可见的返回入口。
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'mob-restore';
+    restore.textContent = '显示界面';
+    restore.addEventListener('click', () => hud.setHidden(false));
+    root.append(restore);
+    syncLayout();
+
+    // 移动投影中心，不缩放画布，保持原来的拾取和手势坐标准确。
+    const camera = stage.camera;
+    let shifted = false;
+    let lastLayout = '';
+    stage.onUpdate(() => {
+      if (!portrait.matches && !shifted) return;
+      const mobile = portrait.matches && !lab.flags.phone && !hud.hidden && !root.matches('.photo,.finale');
+      const hub = root.dataset.mode === 'hub';
+      const w = stage.cssW, h = stage.cssH;
+      const layout = mobile ? [hub, lab.slug, w, h].join('/') : '';
+      if (layout !== lastLayout) {
+        lastLayout = layout;
+        if (mobile) {
+          const center = hub ? (h - Math.min(hubFoot.offsetHeight, h * 0.52)) * 0.55 :
+            h * (lab.slug === 'balance' || lab.slug === 'pf' ? 0.46 : 0.5);
+          camera.zoom = hub ? Math.min(1.12, h / w * 0.60) : 0.92;
+          camera.setViewOffset(w, h, 0, Math.round(h / 2 - center), w, h);
+          shifted = true;
+        } else if (shifted) {
+          camera.zoom = 1;
+          camera.clearViewOffset();
+          shifted = false;
+        }
+      }
+      if (mobile && !hub) layoutTags(hud, stage, lab.slug);
+    });
   }
 
-  function hookLabNavigation(lab) {
-    if (!lab || lab.__uxNavHooked) return;
-    lab.__uxNavHooked = true;
-    const origGo = lab.go?.bind(lab);
-    if (origGo) {
-      lab.go = async (...args) => {
-        const res = await origGo(...args);
-        window.setTimeout(autoFoldTaskOnMobile, 120);
-        return res;
-      };
+  // 保留实验自身的标签节点和点击事件，只在投影后修正屏幕坐标。
+  function layoutTags(hud, stage, slug) {
+    const w = stage.cssW;
+    const noticeY = hud.taskCard.offsetTop + hud.taskCard.offsetHeight + 6;
+    const consoleY = hud.console.offsetHeight ? hud.console.offsetTop - 14 : hud.pins.clientHeight - 10;
+    const dock = slug === 'balance' || slug === 'pf';
+    const cols = slug === 'pf' ? 5 : 4;
+    const cell = (w - 16) / cols;
+    const rows = [];
+    const gap = 5;
+    let bottom = consoleY - (dock ? (slug === 'pf' ? 49 : 94) : 0);
+    const items = [];
+    for (const tag of hud.tags) {
+      const el = tag.el;
+      if (el.style.visibility === 'hidden' || el.style.display === 'none' || !el.offsetWidth) continue;
+      const pos = stage.project(tag.pos);
+      const item = { tag, pos, width: el.offsetWidth, height: el.offsetHeight,
+        docked: dock && el.matches('.sw.click') };
+      // 密集实验将同类操作放在底部，留出沙盘读图空间。
+      if ((slug === 'nr' && el.matches('[data-testid^="type-"]')) ||
+          (slug === 'n1' && el.matches('.click')) ||
+          (['ed', 'freq', 'uhv', 'sc'].includes(slug) && el.classList.contains('click') && el.querySelector('[data-d]'))) {
+        let row = rows.at(-1);
+        if (!row || row.width + gap + item.width > w - 12 ||
+            (slug === 'n1' && row.items.length === 2)) {
+          row = { items: [], width: 0, height: 0 };
+          rows.push(row);
+        }
+        row.width += (row.items.length ? gap : 0) + item.width;
+        row.height = Math.max(row.height, item.height);
+        row.items.push(item);
+      } else items.push(item);
+    }
+    if (slug === 'n1' && rows.length > 5) {
+      // 窄屏上将一条现有线路和一条候选线路并排。
+      const lines = rows.flatMap(row => row.items);
+      rows.length = 0;
+      const split = Math.ceil(lines.length / 2);
+      for (let i = 0; i < split; i++) {
+        const pair = [lines[i],lines[i + split]].filter(Boolean);
+        rows.push({ items: pair, width: pair.reduce((n, t) => n + t.width + gap, -gap),
+          height: Math.max(...pair.map(t => t.height)) });
+      }
+    }
+    const toastBottom = noticeY + (hud.toastEl.classList.contains('show') ? hud.toastEl.offsetHeight + 4 : 0);
+    const rowHeight = rows.reduce((n, row) => n + row.height + gap, 0);
+    if (bottom - rowHeight > noticeY + 95 && rows.every(row => row.width <= w - 8)) {
+      bottom -= rowHeight;
+      let y = bottom + gap;
+      for (const row of rows) {
+        let x = Math.round((w - row.width) / 2);
+        for (const item of row.items) {
+          item.tag.at = [x, y];
+          item.tag.el.style.transform = `translate(${x}px,${y}px)`;
+          x += item.width + gap;
+        }
+        y += row.height + gap;
+      }
+    } else {
+      for (const row of rows) items.push(...row.items);
+    }
+    const top = Math.min(toastBottom, bottom - 60);
+    const boxes = [];
+    let slot = 0;
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    hud.el.style.setProperty('--notice-y', noticeY + 'px');
+    for (const {tag, pos, width, height, docked} of items) {
+      let x, y;
+      if (docked) {
+        x = 8 + (slot % cols + 0.5) * cell - width / 2;
+        y = bottom + 3 + Math.floor(slot / cols) * 45;
+        slot++;
+      } else {
+        // 从距设备最近的位置起，尝试上下左右让位，给标签保留间隙。
+        const originX = clamp(pos.x - width / 2, 6, w - width - 6);
+        const originY = clamp(pos.y - height - 12, top, bottom - height);
+        const xs = [originX], ys = [originY];
+        for (const box of boxes) {
+          xs.push(box.x - width - 4, box.right + 4);
+          ys.push(box.y - height - 4, box.bottom + 4);
+        }
+        let best = Infinity;
+        x = originX;
+        y = originY;
+        for (const left of xs) {
+          if (left < 5 || left + width > w - 5) continue;
+          for (const upper of ys) {
+            if (upper < top || upper + height > bottom) continue;
+            const score = 1.4 * (left - originX) ** 2 + (upper - originY) ** 2;
+            if (score >= best) continue;
+            if (boxes.some(b => left < b.right + 3 && left + width > b.x - 3 &&
+                upper < b.bottom + 3 && upper + height > b.y - 3)) continue;
+            best = score;
+            x = left;
+            y = upper;
+          }
+        }
+        boxes.push({ x, y, right: x + width, bottom: y + height });
+      }
+      tag.at = [Math.round(x), Math.round(y)];
+      tag.el.style.transform = `translate(${tag.at[0]}px,${tag.at[1]}px)`;
     }
   }
 
@@ -401,8 +589,7 @@
     const ready = document.getElementById('app')?.dataset.ready === '1';
     if (hud && window.__lab && (ready || poll > 40)) {
       mountMobileMoreMenu();
-      hookLabNavigation(window.__lab);
-      window.setTimeout(autoFoldTaskOnMobile, 160);
+      installPortraitLayout(window.__lab);
       return;
     }
     if (poll++ < 300) {
@@ -410,11 +597,7 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUx, { once: true });
-  } else {
-    initUx();
-  }
+  document.addEventListener('grid-unlocked', initUx, { once: true });
 
   window.__gridSfx = {
     play: playSfx,
