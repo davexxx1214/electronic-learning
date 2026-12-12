@@ -1,810 +1,197 @@
-/* ==========================================================================
- * 桌上电网 · 多主题皮肤样式表（2D HUD / 面板 / 主题切换器）
- * 严格遵循「只换皮肤，不改仪表/数学模型/原理解释与电气语义色」原则
- * ========================================================================== */
-
-/* ---------- 1. 电网调度（SCADA 深蓝夜景） ---------- */
-html[data-theme="scada"] {
-  --night: #070d16;
-  --panel: rgba(12, 23, 38, 0.88);
-  --panel-solid: #0c1726;
-  --panel-line: rgba(56, 189, 248, 0.34);
-  --cream: #e6f2ff;
-  --cream-dim: rgba(203, 224, 246, 0.72);
-  --brass: #38bdf8;
-  --brass-hi: #7dd3fc;
-  --brass-lo: #1d6b94;
-  --teal: #0ea5e9;
-
-  --paper: #0f1d30;
-  --paper-2: #0a1524;
-  --paper-edge: rgba(56, 189, 248, 0.28);
-  --ink: #e8f3ff;
-  --ink-soft: #8fb0d1;
-
-  --seal: #0e7490;
-  --seal-edge: #38bdf8;
-  --seal-ink: #ecfeff;
-  --seal-bright: #22d3ee;
-
-  --shadow: 0 12px 34px rgba(2, 8, 20, 0.72), 0 1px 0 rgba(125, 211, 252, 0.1) inset;
+/* 只调整外框、纸张和金属镶边，保留相色、告警和开关指示色。 */
+html[data-theme="spring"] {
+  --panel-solid: #202e29;
+  --surface: #35473c;
+  --season-accent: #ffb8c4;
+  --paper: #fff4eb;
+  --paper-2: #f4e7db;
+  --brass: #ddba80;
+  --brass-hi: #ffe1b5;
+  --brass-lo: #95764a;
 }
 
-html[data-theme="scada"] .ibtn {
-  background: radial-gradient(circle at 35% 30%, #16304c, #0a1626 72%);
-  box-shadow: 0 0 0 1px rgba(2, 8, 18, 0.7), 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px rgba(125, 211, 252, 0.28);
-}
-html[data-theme="scada"] .ibtn:after {
-  background: rgba(8, 17, 30, 0.94);
-}
-html[data-theme="scada"] .ibtn.on {
-  color: #061321;
-}
-html[data-theme="scada"] .plate {
-  background: linear-gradient(#132842, #0b1829);
-  border-color: rgba(56, 189, 248, 0.55);
-  outline-color: #091321;
-}
-html[data-theme="scada"] .seal {
-  background: rgba(10, 22, 38, 0.7);
-  border-color: rgba(125, 211, 252, 0.45);
-  color: rgba(203, 224, 246, 0.65);
-}
-html[data-theme="scada"] .console {
-  background: linear-gradient(#12253d, #0a1626);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 14px 36px rgba(0, 6, 18, 0.72), inset 0 1px rgba(125, 211, 252, 0.22), inset 0 0 0 4px rgba(0, 6, 16, 0.35);
-}
-html[data-theme="scada"] .ctl-group {
-  border-right-color: rgba(56, 189, 248, 0.22);
-}
-html[data-theme="scada"] .btn {
-  background: linear-gradient(#183454, #0e2036);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: inset 0 1px rgba(125, 211, 252, 0.22), 0 3px 8px rgba(0, 0, 0, 0.48);
-}
-html[data-theme="scada"] .btn.primary,
-html[data-theme="scada"] .btn.toggle.on,
-html[data-theme="scada"] .seg.on {
-  color: #041320;
-  border-color: #38bdf8;
-}
-html[data-theme="scada"] .card .btn.plain {
-  color: #e6f2ff;
-  border-color: rgba(56, 189, 248, 0.35);
-  background: linear-gradient(#17304d, #0f2136);
-}
-html[data-theme="scada"] .seg {
-  background: #0b1829;
-  border-right-color: rgba(56, 189, 248, 0.26);
-}
-html[data-theme="scada"] .ro-line {
-  background: #06101c;
-  border-color: rgba(56, 189, 248, 0.32);
-}
-html[data-theme="scada"] .ro-num {
-  color: #7dd3fc;
-}
-html[data-theme="scada"] .slider input::-webkit-slider-runnable-track,
-html[data-theme="scada"] .slider input::-moz-range-track {
-  background: linear-gradient(90deg, var(--accent, var(--brass)) var(--fill, 50%), #06101c var(--fill, 50%));
-}
-html[data-theme="scada"] .slider input::-webkit-slider-thumb,
-html[data-theme="scada"] .slider input::-moz-range-thumb {
-  background: radial-gradient(circle at 35% 30%, #e0f2fe, #38bdf8 58%, #0284c7);
-  border-color: #0c4a6e;
-}
-html[data-theme="scada"] .tag {
-  background: rgba(9, 20, 34, 0.88);
-  border-color: rgba(56, 189, 248, 0.38);
-}
-html[data-theme="scada"] .pin .head {
-  background: linear-gradient(#152d49, #0a1727);
-}
-html[data-theme="scada"] .pin .head b,
-html[data-theme="scada"] .pin.done .head b {
-  color: #041320;
-  background: radial-gradient(circle at 35% 30%, #bae6fd, #38bdf8);
-}
-html[data-theme="scada"] .toast {
-  background: rgba(8, 18, 32, 0.94);
-}
-html[data-theme="scada"] .status {
-  color: #b5cde4;
-}
-html[data-theme="scada"] .status[data-state="ok"] {
-  color: #4ade80;
-}
-html[data-theme="scada"] .status[data-state="warn"] {
-  color: #fbbf24;
-}
-html[data-theme="scada"] .status[data-state="bad"] {
-  color: #f87171;
-}
-html[data-theme="scada"] .hint {
-  background: rgba(56, 189, 248, 0.14);
-}
-html[data-theme="scada"] .relation,
-html[data-theme="scada"] .drawer .formula {
-  background: #081322;
-  border-color: rgba(56, 189, 248, 0.26);
-  color: #e6f2ff;
-}
-html[data-theme="scada"] .yours {
-  color: #c8def2;
-}
-html[data-theme="scada"] .yours b,
-html[data-theme="scada"] .drawer h4,
-html[data-theme="scada"] .modal h4 {
-  color: #7dd3fc;
-}
-html[data-theme="scada"] .modal .seg {
-  color: #9ec0df;
-  background: #0b1829;
-}
-html[data-theme="scada"] .fb-text,
-html[data-theme="scada"] .fb-contact {
-  background: #081322;
-  color: #e6f2ff;
-}
-html[data-theme="scada"] .lab-link:hover {
-  background: rgba(56, 189, 248, 0.18);
-}
-html[data-theme="scada"] #hud[data-mode="lab"] .topbar:before {
-  background: linear-gradient(rgba(5, 11, 20, 0.7), rgba(5, 11, 20, 0));
+html[data-theme="summer"] {
+  --panel-solid: #102c2b;
+  --surface: #245149;
+  --season-accent: #ffdc72;
+  --paper: #f6f7e4;
+  --paper-2: #e2ecda;
+  --brass: #b8d689;
+  --brass-hi: #e0f7ac;
+  --brass-lo: #739361;
 }
 
-/* ---------- 2. 教室高对比（投影亮色） ---------- */
-html[data-theme="classroom"] {
-  --night: #dfe7ef;
-  --panel: rgba(255, 255, 255, 0.94);
-  --panel-solid: #ffffff;
-  --panel-line: rgba(30, 58, 138, 0.25);
-  --cream: #111827;
-  --cream-dim: #4b5563;
-  --brass: #1d4ed8;
-  --brass-hi: #2563eb;
-  --brass-lo: #1e40af;
-  --teal: #0f766e;
-
-  --paper: #ffffff;
-  --paper-2: #f8fafc;
-  --paper-edge: #cbd5e1;
-  --ink: #0f172a;
-  --ink-soft: #475569;
-
-  --seal: #b91c1c;
-  --seal-edge: #dc2626;
-  --seal-ink: #ffffff;
-  --seal-bright: #dc2626;
-
-  --shadow: 0 10px 28px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+html[data-theme="autumn"] {
+  --panel-solid: #2d1c16;
+  --surface: #553628;
+  --season-accent: #ffac56;
+  --brass: #df9e53;
+  --brass-hi: #ffd89a;
+  --brass-lo: #a06b38;
 }
 
-html[data-theme="classroom"] .ibtn {
-  color: #0f172a;
-  background: linear-gradient(#ffffff, #eef2f7);
-  border-color: #94a3b8;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14), inset 0 1px #ffffff;
-}
-html[data-theme="classroom"] .ibtn:hover:not(:disabled) {
-  border-color: #1d4ed8;
-  color: #1d4ed8;
-}
-html[data-theme="classroom"] .ibtn:after {
-  background: #0f172a;
-  color: #ffffff;
-  border-color: #334155;
-}
-html[data-theme="classroom"] .ibtn.on {
-  color: #ffffff;
-  background: linear-gradient(#2563eb, #1d4ed8);
-  border-color: #1e40af;
-}
-html[data-theme="classroom"] .plate {
-  color: #0f172a;
-  background: linear-gradient(#ffffff, #f1f5f9);
-  border: 1.5px solid #94a3b8;
-  outline: 3px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
-}
-html[data-theme="classroom"] .seal {
-  color: #64748b;
-  background: rgba(255, 255, 255, 0.85);
-  border-color: #94a3b8;
-}
-html[data-theme="classroom"] .console {
-  background: linear-gradient(#ffffff, #f1f5f9);
-  border: 1.5px solid #94a3b8;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18), inset 0 1px #ffffff;
-}
-html[data-theme="classroom"] .ctl-group {
-  border-right-color: #cbd5e1;
-}
-html[data-theme="classroom"] .btn {
-  color: #0f172a;
-  background: linear-gradient(#ffffff, #e2e8f0);
-  border-color: #94a3b8;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1);
-}
-html[data-theme="classroom"] .btn.primary,
-html[data-theme="classroom"] .btn.toggle.on,
-html[data-theme="classroom"] .seg.on {
-  color: #ffffff;
-  background: linear-gradient(#2563eb, #1d4ed8);
-  border-color: #1e40af;
-}
-html[data-theme="classroom"] .card .btn.plain {
-  color: #0f172a;
-  background: linear-gradient(#ffffff, #eef2f7);
-  border-color: #cbd5e1;
-}
-html[data-theme="classroom"] .seg {
-  color: #334155;
-  background: #f8fafc;
-  border-right-color: #cbd5e1;
-}
-html[data-theme="classroom"] .seg-row {
-  border-color: #94a3b8;
-}
-html[data-theme="classroom"] .ro-line {
-  background: #0f172a;
-  border-color: #334155;
-}
-html[data-theme="classroom"] .ro-num {
-  color: #ffffff;
-}
-html[data-theme="classroom"] .ro-unit {
-  color: #cbd5e1;
-}
-html[data-theme="classroom"] .slider input::-webkit-slider-runnable-track,
-html[data-theme="classroom"] .slider input::-moz-range-track {
-  background: linear-gradient(90deg, var(--accent, var(--brass)) var(--fill, 50%), #cbd5e1 var(--fill, 50%));
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.25);
-}
-html[data-theme="classroom"] .slider input::-webkit-slider-thumb,
-html[data-theme="classroom"] .slider input::-moz-range-thumb {
-  background: radial-gradient(circle at 35% 30%, #ffffff, #2563eb 75%, #1d4ed8);
-  border-color: #1e3a8a;
-}
-html[data-theme="classroom"] .tag {
-  background: rgba(15, 23, 42, 0.9);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.28);
-}
-html[data-theme="classroom"] .tag.paper {
-  background: #ffffff;
-  color: #0f172a;
-  border-color: #94a3b8;
-}
-html[data-theme="classroom"] .pin .head {
-  background: linear-gradient(#ffffff, #f1f5f9);
-  color: #0f172a;
-  border-color: #1d4ed8;
-  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22);
-}
-html[data-theme="classroom"] .pin .head b,
-html[data-theme="classroom"] .pin.done .head b {
-  color: #ffffff;
-  background: linear-gradient(#2563eb, #1d4ed8);
-}
-html[data-theme="classroom"] .toast {
-  background: rgba(15, 23, 42, 0.94);
-  color: #ffffff;
-}
-html[data-theme="classroom"] .hub-title {
-  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92);
-}
-html[data-theme="classroom"] .hub-title h1 {
-  color: #0f172a;
-}
-html[data-theme="classroom"] .hub-title .lead {
-  color: #1e293b;
-}
-html[data-theme="classroom"] .hub-note,
-html[data-theme="classroom"] .hub-note .wm,
-html[data-theme="classroom"] .hub-note .link {
-  color: #334155;
-}
-html[data-theme="classroom"] .chapter h4 .marks i,
-html[data-theme="classroom"] .lab-link .dots i {
-  border-color: #94a3b8;
-}
-html[data-theme="classroom"] .lab-link:hover {
-  background: rgba(37, 99, 235, 0.12);
-}
-html[data-theme="classroom"] .hint {
-  background: rgba(37, 99, 235, 0.08);
-}
-html[data-theme="classroom"] .relation,
-html[data-theme="classroom"] .drawer .formula {
-  background: #f8fafc;
-}
-html[data-theme="classroom"] #hud[data-mode="lab"] .topbar:before {
-  background: linear-gradient(rgba(226, 232, 240, 0.72), rgba(226, 232, 240, 0));
+html[data-theme="winter"] {
+  --panel-solid: #142538;
+  --surface: #2b4861;
+  --season-accent: #b0e4ff;
+  --paper: #f4f9ff;
+  --paper-2: #dfeaf4;
+  --paper-edge: #adbfce;
+  --ink: #192839;
+  --ink-soft: #40536a;
+  --cream: #edf7ff;
+  --cream-dim: #b5cbdb;
+  --brass: #91c4e4;
+  --brass-hi: #d1ecff;
+  --brass-lo: #6793b0;
 }
 
-/* ---------- 3. 建筑白模（素雅展馆极简） ---------- */
-html[data-theme="clay"] {
-  --night: #e5e4e0;
-  --panel: rgba(250, 249, 246, 0.9);
-  --panel-solid: #faf9f6;
-  --panel-line: rgba(40, 40, 38, 0.18);
-  --cream: #1c1c1a;
-  --cream-dim: #666560;
-  --brass: #2c2c2a;
-  --brass-hi: #444440;
-  --brass-lo: #75746e;
-  --teal: #3f525c;
-
-  --paper: #fbfaf7;
-  --paper-2: #f2f0ea;
-  --paper-edge: #d8d5cc;
-  --ink: #1e1e1c;
-  --ink-soft: #63625c;
-
-  --seal: #993828;
-  --seal-edge: #b54d3c;
-  --seal-ink: #faf7f5;
-  --seal-bright: #b54d3c;
-
-  --shadow: 0 10px 28px rgba(24, 24, 22, 0.12), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+html[data-theme] {
+  --panel-line: color-mix(in srgb, var(--brass) 42%, transparent);
+  --panel: color-mix(in srgb, var(--panel-solid) 91%, transparent);
 }
 
-html[data-theme="clay"] .ibtn {
-  color: #1c1c1a;
-  background: linear-gradient(#ffffff, #eceae4);
-  border-color: #c5c2b8;
-  box-shadow: 0 2px 8px rgba(20, 20, 18, 0.1), inset 0 1px #ffffff;
-}
-html[data-theme="clay"] .ibtn:after {
-  background: #1c1c1a;
-  color: #faf9f6;
-  border-color: #444440;
-}
-html[data-theme="clay"] .ibtn.on {
-  color: #faf9f6;
-  background: linear-gradient(#383835, #1f1f1d);
-  border-color: #1c1c1a;
-}
-html[data-theme="clay"] .plate {
-  color: #1c1c1a;
-  background: linear-gradient(#fdfcfa, #f0eee8);
-  border: 1px solid #c9c6bc;
-  outline: 3px solid rgba(250, 249, 246, 0.8);
-  box-shadow: 0 6px 16px rgba(20, 20, 18, 0.1);
-}
-html[data-theme="clay"] .seal {
-  color: #75746e;
-  background: rgba(250, 249, 246, 0.82);
-  border-color: #b5b2a8;
-}
-html[data-theme="clay"] .console {
-  background: linear-gradient(#fbfaf7, #efede7);
-  border: 1px solid #c9c6bc;
-  box-shadow: 0 12px 30px rgba(20, 20, 18, 0.14), inset 0 1px #ffffff;
-}
-html[data-theme="clay"] .ctl-group {
-  border-right-color: #d6d3ca;
-}
-html[data-theme="clay"] .btn {
-  color: #1c1c1a;
-  background: linear-gradient(#ffffff, #e9e7e0);
-  border-color: #c2bfb5;
-  box-shadow: 0 2px 5px rgba(20, 20, 18, 0.08);
-}
-html[data-theme="clay"] .btn.primary,
-html[data-theme="clay"] .btn.toggle.on,
-html[data-theme="clay"] .seg.on {
-  color: #faf9f6;
-  background: linear-gradient(#363633, #1e1e1c);
-  border-color: #1c1c1a;
-}
-html[data-theme="clay"] .card .btn.plain {
-  color: #1c1c1a;
-  background: linear-gradient(#ffffff, #efede7);
-  border-color: #d0cdc3;
-}
-html[data-theme="clay"] .seg {
-  color: #52514c;
-  background: #f6f5f0;
-  border-right-color: #d4d1c8;
-}
-html[data-theme="clay"] .ro-line {
-  background: #232320;
-  border-color: #464641;
-}
-html[data-theme="clay"] .ro-num {
-  color: #faf9f6;
-}
-html[data-theme="clay"] .ro-unit {
-  color: #c9c7bf;
-}
-html[data-theme="clay"] .slider input::-webkit-slider-runnable-track,
-html[data-theme="clay"] .slider input::-moz-range-track {
-  background: linear-gradient(90deg, var(--accent, var(--brass)) var(--fill, 50%), #d4d1c8 var(--fill, 50%));
-  box-shadow: inset 0 1px 2px rgba(20, 20, 18, 0.2);
-}
-html[data-theme="clay"] .slider input::-webkit-slider-thumb,
-html[data-theme="clay"] .slider input::-moz-range-thumb {
-  background: radial-gradient(circle at 35% 30%, #ffffff, #3b3b37 78%, #1c1c1a);
-  border-color: #1c1c1a;
-}
-html[data-theme="clay"] .tag {
-  background: rgba(28, 28, 26, 0.86);
-  color: #faf9f6;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-html[data-theme="clay"] .pin .head {
-  background: linear-gradient(#ffffff, #efede7);
-  color: #1c1c1a;
-  border-color: #8f8c82;
-  box-shadow: 0 5px 14px rgba(20, 20, 18, 0.16);
-}
-html[data-theme="clay"] .pin .head b,
-html[data-theme="clay"] .pin.done .head b {
-  color: #faf9f6;
-  background: #2c2c2a;
-}
-html[data-theme="clay"] .toast {
-  background: rgba(28, 28, 26, 0.92);
-  color: #faf9f6;
-}
-html[data-theme="clay"] .hub-title {
-  text-shadow: 0 2px 14px rgba(250, 249, 246, 0.9);
-}
-html[data-theme="clay"] .hub-title h1 {
-  color: #1c1c1a;
-}
-html[data-theme="clay"] .hub-title .lead {
-  color: #3f3e3a;
-}
-html[data-theme="clay"] .hub-note,
-html[data-theme="clay"] .hub-note .wm,
-html[data-theme="clay"] .hub-note .link {
-  color: #52514c;
-}
-html[data-theme="clay"] .chapter h4 .marks i,
-html[data-theme="clay"] .lab-link .dots i {
-  border-color: #a8a59b;
-}
-html[data-theme="clay"] .lab-link:hover {
-  background: rgba(44, 44, 42, 0.08);
-}
-html[data-theme="clay"] .hint {
-  background: rgba(44, 44, 42, 0.07);
-}
-html[data-theme="clay"] .relation,
-html[data-theme="clay"] .drawer .formula {
-  background: #ffffff;
-}
-html[data-theme="clay"] #hud[data-mode="lab"] .topbar:before {
-  background: linear-gradient(rgba(235, 233, 227, 0.72), rgba(235, 233, 227, 0));
+html[data-theme] .ibtn:not(.on) {
+  background: radial-gradient(circle at 35% 30%, var(--surface), var(--panel-solid) 74%);
 }
 
-/* ---------- 4. 工程蓝图（Blueprint CAD 图纸） ---------- */
-html[data-theme="blueprint"] {
-  --night: #0a1f3d;
-  --panel: rgba(11, 35, 70, 0.9);
-  --panel-solid: #0b2346;
-  --panel-line: rgba(147, 197, 253, 0.45);
-  --cream: #eff6ff;
-  --cream-dim: rgba(191, 219, 254, 0.78);
-  --brass: #93c5fd;
-  --brass-hi: #dbeafe;
-  --brass-lo: #3b82f6;
-  --teal: #60a5fa;
-
-  --paper: #0e2a54;
-  --paper-2: #0a2042;
-  --paper-edge: rgba(147, 197, 253, 0.4);
-  --ink: #eff6ff;
-  --ink-soft: #93c5fd;
-
-  --seal: #1d4ed8;
-  --seal-edge: #93c5fd;
-  --seal-ink: #eff6ff;
-  --seal-bright: #60a5fa;
-
-  --r: 4px;
-  --shadow: 0 12px 30px rgba(3, 12, 28, 0.65), 0 0 0 1px rgba(147, 197, 253, 0.25) inset;
+html[data-theme] :is(.plate, .console) {
+  background: linear-gradient(color-mix(in srgb, var(--surface) 54%, var(--panel-solid)), var(--panel-solid));
+  border-color: var(--brass-lo);
+  outline-color: var(--panel-solid);
 }
 
-html[data-theme="blueprint"] .ibtn {
-  background: radial-gradient(circle at 35% 30%, #153c73, #0b2244 72%);
-  border-color: rgba(147, 197, 253, 0.55);
-  box-shadow: 0 4px 12px rgba(3, 12, 28, 0.5), inset 0 1px rgba(219, 234, 254, 0.25);
-}
-html[data-theme="blueprint"] .ibtn:after {
-  background: rgba(9, 28, 56, 0.96);
-}
-html[data-theme="blueprint"] .ibtn.on {
-  color: #081c38;
-}
-html[data-theme="blueprint"] .plate {
-  background: linear-gradient(#123568, #0b2347);
-  border: 1px solid rgba(147, 197, 253, 0.7);
-  outline: 2px solid #081b38;
-  border-radius: 4px;
-}
-html[data-theme="blueprint"] .seal {
-  background: rgba(11, 35, 70, 0.72);
-  border-color: rgba(147, 197, 253, 0.55);
-  color: rgba(219, 234, 254, 0.72);
-  border-radius: 3px;
-}
-html[data-theme="blueprint"] .card,
-html[data-theme="blueprint"] .drawer {
-  background-image:
-    linear-gradient(rgba(147, 197, 253, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(147, 197, 253, 0.06) 1px, transparent 1px),
-    linear-gradient(var(--paper), var(--paper-2));
-  background-size: 20px 20px, 20px 20px, 100% 100%;
-}
-html[data-theme="blueprint"] .console {
-  background: linear-gradient(#113262, #0a2144);
-  border: 1.5px solid rgba(147, 197, 253, 0.58);
-  border-radius: 6px;
-  box-shadow: 0 14px 32px rgba(3, 12, 28, 0.7), inset 0 0 0 3px rgba(147, 197, 253, 0.08);
-}
-html[data-theme="blueprint"] .ctl-group {
-  border-right-color: rgba(147, 197, 253, 0.3);
-}
-html[data-theme="blueprint"] .btn {
-  background: linear-gradient(#163e78, #0d2a54);
-  border-color: rgba(147, 197, 253, 0.55);
-  border-radius: 4px;
-}
-html[data-theme="blueprint"] .btn.primary,
-html[data-theme="blueprint"] .btn.toggle.on,
-html[data-theme="blueprint"] .seg.on {
-  color: #081c38;
-  border-color: #dbeafe;
-}
-html[data-theme="blueprint"] .card .btn.plain {
-  color: #eff6ff;
-  border-color: rgba(147, 197, 253, 0.45);
-  background: linear-gradient(#163e78, #0e2b57);
-}
-html[data-theme="blueprint"] .seg {
-  background: #0b2346;
-  border-right-color: rgba(147, 197, 253, 0.32);
-}
-html[data-theme="blueprint"] .seg-row {
-  border-radius: 4px;
-}
-html[data-theme="blueprint"] .ro-line {
-  background: #071936;
-  border-color: rgba(147, 197, 253, 0.42);
-  border-radius: 3px;
-}
-html[data-theme="blueprint"] .ro-num {
-  color: #dbeafe;
-}
-html[data-theme="blueprint"] .slider input::-webkit-slider-runnable-track,
-html[data-theme="blueprint"] .slider input::-moz-range-track {
-  background: linear-gradient(90deg, var(--accent, var(--brass)) var(--fill, 50%), #071936 var(--fill, 50%));
-}
-html[data-theme="blueprint"] .slider input::-webkit-slider-thumb,
-html[data-theme="blueprint"] .slider input::-moz-range-thumb {
-  background: radial-gradient(circle at 35% 30%, #ffffff, #93c5fd 60%, #2563eb);
-  border-color: #1e3a8a;
-}
-html[data-theme="blueprint"] .tag {
-  background: rgba(10, 31, 61, 0.9);
-  border-color: rgba(147, 197, 253, 0.5);
-  border-radius: 3px;
-}
-html[data-theme="blueprint"] .pin .head {
-  background: linear-gradient(#143970, #0a2144);
-  border-radius: 4px;
-}
-html[data-theme="blueprint"] .pin .head b,
-html[data-theme="blueprint"] .pin.done .head b {
-  color: #081c38;
-  background: linear-gradient(#dbeafe, #93c5fd);
-}
-html[data-theme="blueprint"] .toast {
-  background: rgba(9, 27, 54, 0.96);
-}
-html[data-theme="blueprint"] .status {
-  color: #bfdbfe;
-}
-html[data-theme="blueprint"] .status[data-state="ok"] {
-  color: #6ee7b7;
-}
-html[data-theme="blueprint"] .status[data-state="warn"] {
-  color: #fde047;
-}
-html[data-theme="blueprint"] .status[data-state="bad"] {
-  color: #fca5a5;
-}
-html[data-theme="blueprint"] .hint {
-  background: rgba(147, 197, 253, 0.14);
-}
-html[data-theme="blueprint"] .relation,
-html[data-theme="blueprint"] .drawer .formula {
-  background: #081c3a;
-  border-color: rgba(147, 197, 253, 0.35);
-  color: #eff6ff;
-}
-html[data-theme="blueprint"] .yours {
-  color: #dbeafe;
-}
-html[data-theme="blueprint"] .yours b,
-html[data-theme="blueprint"] .drawer h4,
-html[data-theme="blueprint"] .modal h4 {
-  color: #93c5fd;
-}
-html[data-theme="blueprint"] .modal .seg {
-  color: #93c5fd;
-  background: #0b2346;
-}
-html[data-theme="blueprint"] .fb-text,
-html[data-theme="blueprint"] .fb-contact {
-  background: #081c3a;
-  color: #eff6ff;
-}
-html[data-theme="blueprint"] .lab-link:hover {
-  background: rgba(147, 197, 253, 0.18);
-}
-html[data-theme="blueprint"] #hud[data-mode="lab"] .topbar:before {
-  background: linear-gradient(rgba(7, 23, 48, 0.72), rgba(7, 23, 48, 0));
+html[data-theme] .console .btn:not(.primary, .on) {
+  background: linear-gradient(var(--surface), var(--panel-solid));
+  border-color: var(--brass-lo);
 }
 
-/* ==========================================================================
- * 主题切换悬浮面板（挂载在顶栏右侧，与原版交互风格统一）
- * ========================================================================== */
 .theme-switcher-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
+.theme-switcher-wrap .ibtn:not(.on) {
+  color: var(--season-accent);
+  border-color: var(--season-accent);
+}
+
+.theme-switcher-wrap .ibtn.on {
+  color: var(--panel-solid);
+  background: var(--season-accent);
+}
+
+.theme-switcher-wrap .ibtn.on::after {
+  display: none;
+}
+
 .theme-popover {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 248px;
-  padding: 10px;
-  border-radius: var(--r);
+  width: min(336px, 100vw - 20px);
+  max-height: calc(100dvh - 84px);
+  overflow: auto;
+  padding: 12px;
+  border-radius: 14px;
   background: var(--panel-solid);
   border: 1px solid var(--panel-line);
   box-shadow: var(--shadow);
   z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   color: var(--cream);
   animation: theme-pop-in 0.18s var(--ease);
 }
 
-.theme-popover[hidden] {
-  display: none !important;
-}
+.theme-popover[hidden] { display: none; }
 
 @keyframes theme-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .theme-popover-head {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 2px 4px 6px;
-  border-bottom: 1px solid var(--panel-line);
-  font: 600 13px/1.4 var(--sans);
-  letter-spacing: 0.06em;
-  color: var(--cream-dim);
+  gap: 12px;
+  font: 700 16px/1.5 var(--serif);
+  letter-spacing: 0.18em;
+  color: var(--brass-hi);
+}
+
+.theme-popover-head::before,
+.theme-popover-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--panel-line);
 }
 
 .theme-option {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  background: #ffffff09;
+  color: var(--cream);
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.theme-option:hover,
+.theme-option:focus-visible {
+  background: var(--surface);
+  border-color: var(--brass-hi);
+}
+
+.theme-option[aria-checked="true"] {
+  background: var(--surface);
+  border-color: var(--season-accent);
+  box-shadow: 0 0 0 1px var(--season-accent);
+}
+
+.season-scene {
+  display: block;
   width: 100%;
+}
+
+.season-caption {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--cream);
-  text-align: left;
-  transition: background 0.15s, border-color 0.15s, transform 0.12s;
-}
-
-.theme-option:hover {
-  background: color-mix(in srgb, var(--brass) 14%, transparent);
-  border-color: var(--panel-line);
-}
-
-.theme-option.active {
-  background: color-mix(in srgb, var(--brass) 22%, transparent);
-  border-color: var(--brass);
-}
-
-.theme-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex: none;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  position: relative;
-  overflow: hidden;
-}
-
-.theme-swatch-split {
-  position: absolute;
-  inset: 0;
-}
-
-.theme-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.theme-name {
-  font: 600 14px/1.3 var(--sans);
-  color: var(--cream);
-}
-
-.theme-desc {
-  font: 400 12px/1.35 var(--sans);
+  justify-content: space-between;
+  padding: 7px 10px;
+  font: 400 12px/1.5 var(--sans);
   color: var(--cream-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.season-caption strong {
+  font: 700 16px/1.45 var(--serif);
+  color: var(--cream);
+  letter-spacing: 0.08em;
 }
 
 .theme-check {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--brass-hi);
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  color: var(--season-accent);
   opacity: 0;
 }
 
-.theme-option.active .theme-check {
-  opacity: 1;
+.theme-option[aria-checked="true"] .theme-check { opacity: 1; }
+
+@media (max-height: 430px) {
+  .theme-popover { width: 288px; gap: 6px; padding: 8px; }
+  .season-caption { padding: 3px 7px; }
 }
 
-@media (max-width: 720px) {
-  .theme-popover {
-    width: 224px;
-    right: -4px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .theme-popover { animation: none; }
 }
 
-/* 一键换肤顶部轻量提示（挂在 body 下，确保在任意模式下都可见） */
-.theme-toast {
-  position: fixed;
-  top: 76px;
-  left: 50%;
-  z-index: 60;
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--panel-line);
-  background: var(--panel-solid);
-  color: var(--cream);
-  font: 500 14px/1.5 var(--sans);
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: var(--shadow);
-  opacity: 0;
-  transform: translate(-50%, -10px);
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 0.8, 0.24, 1);
-}
-
-.theme-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
+.calm .theme-popover { animation: none; }

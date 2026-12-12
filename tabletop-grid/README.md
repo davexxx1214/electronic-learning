@@ -23,6 +23,14 @@ pnpm check:replica
 
 `public/lab/<实验名>/index.html` 同时提供 14 个可直接访问的实验入口，普通静态服务器也能正确刷新实验页面。Vite 开发模式的 SPA 回退使用根入口中的 `%BASE_URL%` 保持路由正确。
 
+## 沙盘四季
+
+在大厅或实验右上角点击季节图标，选择春日、盛夏、金秋或冬雪。也可用方向键选择，回车确认，Esc 收起。首次使用和旧版皮肤配置默认显示春日，此后浏览器会记住选择。开启减少动态效果后，花瓣、落叶和雪花停止飘落，树色和积雪仍保留。
+
+可用 `?theme=spring`、`?theme=summer`、`?theme=autumn` 或 `?theme=winter` 指定打开页面时的季节。四季效果由 `public/replica/themes/theme-runtime.js` 和 `themes.css` 提供。
+
+启动 `pnpm dev` 后，安装了 Python Playwright 和 Chrome 的环境可运行 `python scripts/check-seasons.py`，检查季节切换、场景还原、偏好保存及菜单布局。截图输出至 `.cache/seasons/`。
+
 ## 文件与更新
 
 - `public/replica/assets/`：原站公开发布的 JS、CSS 及字体，保留文件名、相对模块关系和原作者标识。

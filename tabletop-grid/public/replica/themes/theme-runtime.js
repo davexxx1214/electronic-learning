@@ -1,812 +1,409 @@
 /**
- * 桌上电网 · 档位 B 多主题换肤运行时（2D UI + 3D 沙盘灯光/背景/环境材质）
- *
- * 设计原则：
- * 1. 零侵入原版打包资源（不改动 public/replica/assets/ 下任何文件）。
- * 2. 严格锁定教学核心：不修改任何数学模型、实验逻辑、原理解释、3D 仪表（lab-*）、
- *    输电线带电着色器、开关红绿灯、三相母线与机组转子。
- * 3. 只对环境角色（地形、剖面土层、底座、桌面、水体、建筑与植被、灯光与背景球）
- *    做可逆的材质与色板映射，切换回「经典微缩」可 100% 无损还原。
+ * 四季沙盘。复用主场景的 Three.js 类型、渲染循环和昼夜变化。
+ * 只处理地表、水体、树冠和指定屋面，避开仪表、线路和设备的语义色。
  */
 (() => {
   const STORAGE_KEY = 'tabletop-grid-theme';
-  const VALID_IDS = ['classic', 'scada', 'classroom', 'clay', 'blueprint'];
-
-  /** 5 套主题定义（声明式 Theme Schema） */
-  const THEMES = [
+  const SEASONS = [
     {
-      id: 'classic',
-      name: '经典微缩',
-      desc: '复古黄铜与暖木桌面沙盘',
-      swatch: ['#2c231b', '#c9a24a'],
-      themeColor: '#0d0b09',
-      scene: null, // null 表示 100% 还原原版状态
+      id: 'spring', name: '春日', desc: '樱花初绽', themeColor: '#242b23',
+      icon: '<path d="M12 6C8-2 1 6 6 10c-9 1-4 11 2 7 0 8 9 8 9 0 6 4 10-6 1-7 5-6-3-11-6-4Z"/><circle cx="12" cy="12" r="2.2"/>',
+      sky: ['#f5bac2', '#ffefd4', '#b4bd93', '#77a576', '#49785d', '#ffd3d8', '#ea8ea2'],
+      leaves: [0xf699ae, 0xffc4cf, 0xed829e, 0xffd9d8, 0x8aba47, 0x5d993e, 0xa3c65c, 0x77a83c],
+      pines: [0x2e6746, 0x47845b, 0x315f40], water: [0x419b9b, 0x205b68],
+      light: 0xfff3e8, shade: 0xd5edff, backdrop: [0x273a38, 0xf2c9af],
+      drift: [0xffb2c0, 0xffe2ea, 0xff91aa], count: 1250,
     },
     {
-      id: 'scada',
-      name: '电网调度',
-      desc: 'SCADA 深蓝控制室与夜景沙盘',
-      swatch: ['#0c1726', '#38bdf8'],
-      themeColor: '#070d16',
-      scene: {
-        backdrop: { deep: 0x050c18, warm: 0x102a4c, glow: 0.72 },
-        key: { color: 0x8cc8ff, intensity: 1.45 },
-        fill: { color: 0x4b7cb8, ground: 0x0a1626, intensity: 0.72 },
-        rim: { color: 0x38bdf8, intensity: 0.95 },
-        envIntensity: 0.24,
-        grade: { exposure: 1.08, tint: [0.92, 0.99, 1.1], bloom: 0.72 },
-        water: { color: 0x0d2d4a, deep: 0x071b30, roughness: 0.14, metalness: 0.25 },
-        tableStyle: 'scada',
-        windowBoost: 1.4,
-        roles: {
-          // 夜景航拍：压暗并偏深蓝绿
-          terrain: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [
-              clamp01(r * 0.34 + l * 0.06),
-              clamp01(g * 0.44 + l * 0.1),
-              clamp01(b * 0.58 + l * 0.18),
-            ];
-          },
-          strata: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [clamp01(l * 0.16), clamp01(l * 0.24), clamp01(l * 0.38)];
-          },
-          plinth: (r, g, b) => {
-            // 原黄铜包角偏亮暖色，映射为青蓝亮边；木框映射为深枪灰蓝
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (l > 0.38 && r > b * 1.3) return [0.22, 0.72, 0.96];
-            return [0.06, 0.11, 0.18];
-          },
-          buildings: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [
-              clamp01(r * 0.46 + l * 0.08),
-              clamp01(g * 0.52 + l * 0.12),
-              clamp01(b * 0.68 + l * 0.18),
-            ];
-          },
-        },
-      },
+      id: 'summer', name: '盛夏', desc: '绿荫晴川', themeColor: '#122f2d',
+      icon: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+      sky: ['#56b6dc', '#fff5c3', '#77ac91', '#60a54f', '#23674c', '#8dc649', '#288357'],
+      leaves: [0x21683d, 0x498f34, 0x267f4d, 0x71a839, 0x357d32, 0x559b4c],
+      pines: [0x144535, 0x226149, 0x214f38], water: [0x1689b0, 0x125272],
+      light: 0xfffae8, shade: 0xa8ddff, backdrop: [0x0f333b, 0x9adbd6],
+      count: 0,
     },
     {
-      id: 'classroom',
-      name: '教室高对比',
-      desc: '亮色清晰投影，防反光易读',
-      swatch: ['#ffffff', '#2563eb'],
-      themeColor: '#dfe7ef',
-      scene: {
-        backdrop: { deep: 0xc2d5ea, warm: 0xf0f6fc, glow: 0.95 },
-        key: { color: 0xffffff, intensity: 3.35 },
-        fill: { color: 0xe6f0ff, ground: 0xb5c2cf, intensity: 0.88 },
-        rim: { color: 0xdbeafe, intensity: 0.55 },
-        envIntensity: 0.36,
-        grade: { exposure: 1.04, tint: [1.0, 1.0, 1.01], bloom: 0.22 },
-        water: { color: 0x3b8ec4, deep: 0x256b9c, roughness: 0.2, metalness: 0.05 },
-        tableStyle: 'classroom',
-        windowBoost: 1.0,
-        roles: {
-          // 明亮清爽日光：稍微提亮、去暗沉
-          terrain: (r, g, b) => [
-            clamp01(r * 1.06 + 0.04),
-            clamp01(g * 1.12 + 0.05),
-            clamp01(b * 1.04 + 0.03),
-          ],
-          strata: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [clamp01(l * 0.85 + 0.18), clamp01(l * 0.84 + 0.18), clamp01(l * 0.82 + 0.19)];
-          },
-          plinth: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (l > 0.38 && r > b * 1.3) return [0.16, 0.38, 0.82];
-            return [0.76, 0.8, 0.85];
-          },
-          buildings: (r, g, b) => [
-            clamp01(r * 1.06 + 0.03),
-            clamp01(g * 1.06 + 0.03),
-            clamp01(b * 1.08 + 0.03),
-          ],
-        },
-      },
+      id: 'autumn', name: '金秋', desc: '层林尽染', themeColor: '#322117',
+      icon: '<path d="M5 18C0 8 11 6 20 3c0 9-1 20-13 16M3 22l13-13m-6 6v-4m3 1h3"/>',
+      sky: ['#eda05e', '#ffebae', '#cc9161', '#d9843c', '#944635', '#ffb634', '#d04a25'],
+      leaves: [0xcc3920, 0xef7025, 0xae2819, 0xf7ac28, 0xe7501a, 0xffca4a, 0xb55821],
+      pines: [0x404e31, 0x4b632e, 0x657237], water: [0x407f91, 0x1e4857],
+      light: 0xffdaa4, shade: 0xffdfc3, backdrop: [0x36221d, 0xf3a057],
+      drift: [0xffb236, 0xe74712, 0xf58721], count: 1050,
     },
     {
-      id: 'clay',
-      name: '建筑白模',
-      desc: '素白石膏展台，凸显电网线路',
-      swatch: ['#f5f4f0', '#2c2c2a'],
-      themeColor: '#e5e4e0',
-      scene: {
-        backdrop: { deep: 0xd4d2cc, warm: 0xf4f3ef, glow: 0.9 },
-        key: { color: 0xfffaf2, intensity: 2.95 },
-        fill: { color: 0xeef1f5, ground: 0xc9c6be, intensity: 0.92 },
-        rim: { color: 0xffffff, intensity: 0.6 },
-        envIntensity: 0.34,
-        grade: { exposure: 1.0, tint: [1.0, 1.0, 0.99], bloom: 0.24 },
-        water: { color: 0xc2ccd4, deep: 0x9aa7b2, roughness: 0.28, metalness: 0.04 },
-        tableStyle: 'clay',
-        windowBoost: 0.85,
-        roles: {
-          // 素白石膏层次：按原亮度保留山体/田块/道路细腻灰度起伏
-          terrain: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            const v = clamp01(0.56 + l * 0.36);
-            return [v, v * 0.995, v * 0.98];
-          },
-          strata: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            const v = clamp01(0.45 + l * 0.38);
-            return [v, v * 0.99, v * 0.97];
-          },
-          plinth: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (l > 0.38 && r > b * 1.3) return [0.34, 0.34, 0.32];
-            return [0.85, 0.84, 0.81];
-          },
-          buildings: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            const v = clamp01(0.48 + l * 0.44);
-            return [v, v * 0.995, v * 0.985];
-          },
-        },
-      },
-    },
-    {
-      id: 'blueprint',
-      name: '工程蓝图',
-      desc: '电力设计院 CAD 图纸冷蓝质感',
-      swatch: ['#0e2a54', '#93c5fd'],
-      themeColor: '#0a1f3d',
-      scene: {
-        backdrop: { deep: 0x061630, warm: 0x133b75, glow: 0.82 },
-        key: { color: 0xd6eaff, intensity: 2.35 },
-        fill: { color: 0x7cb8ff, ground: 0x0b2248, intensity: 0.85 },
-        rim: { color: 0x93c5fd, intensity: 0.95 },
-        envIntensity: 0.3,
-        grade: { exposure: 1.06, tint: [0.92, 0.98, 1.12], bloom: 0.48 },
-        water: { color: 0x0a2e66, deep: 0x061c42, roughness: 0.18, metalness: 0.18 },
-        tableStyle: 'blueprint',
-        windowBoost: 1.25,
-        roles: {
-          // 普鲁士蓝等高层次
-          terrain: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [
-              clamp01(0.05 + l * 0.22),
-              clamp01(0.16 + l * 0.38),
-              clamp01(0.36 + l * 0.48),
-            ];
-          },
-          strata: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [
-              clamp01(0.04 + l * 0.1),
-              clamp01(0.11 + l * 0.2),
-              clamp01(0.24 + l * 0.32),
-            ];
-          },
-          plinth: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (l > 0.38 && r > b * 1.3) return [0.68, 0.85, 1.0];
-            return [0.06, 0.18, 0.38];
-          },
-          buildings: (r, g, b) => {
-            const l = 0.299 * r + 0.587 * g + 0.114 * b;
-            return [
-              clamp01(0.26 + l * 0.52),
-              clamp01(0.46 + l * 0.44),
-              clamp01(0.72 + l * 0.26),
-            ];
-          },
-        },
-      },
+      id: 'winter', name: '冬雪', desc: '银装素裹', themeColor: '#172838',
+      icon: '<path d="M12 1v22m-3-20 3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11m-19 0 19-11M3 10l4-1-1-4m12 14-1-4 4-1M6 19l1-4-4-1M21 10l-4-1 1-4"/>',
+      sky: ['#7ca1c8', '#f7f4ed', '#98b4c9', '#d3e5f4', '#f3f8ff', '#f5fbff', '#8fb2cd'],
+      leaves: [0x405369, 0x506779, 0x384e5d, 0x5a6873],
+      pines: [0x193b41, 0x20464c, 0x2b5056], water: [0x5891ad, 0x2a556e],
+      light: 0xf0f7ff, shade: 0xaccfff, backdrop: [0x16263e, 0xb0cfe8],
+      drift: [0xffffff, 0xeaf6ff, 0xffffff], count: 6200,
     },
   ];
-
-  const THEME_MAP = Object.fromEntries(THEMES.map((t) => [t.id, t]));
-
-  function clamp01(v) {
-    return v < 0 ? 0 : v > 1 ? 1 : v;
-  }
-
-  /** 读取初始主题：URL 参数 ?theme= > localStorage > classic */
-  function readInitialTheme() {
+  const find = id => SEASONS.find(s => s.id === id);
+  function initialSeason() {
+    const requested = find(new URLSearchParams(location.search).get('theme'));
+    if (requested) return requested;
     try {
-      const qs = new URLSearchParams(window.location.search).get('theme');
-      if (qs && VALID_IDS.includes(qs)) return qs;
+      const saved = find(localStorage.getItem(STORAGE_KEY));
+      if (saved) return saved;
     } catch {}
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved && VALID_IDS.includes(saved)) return saved;
-    } catch {}
-    return 'classic';
+    return SEASONS[0];
   }
 
-  let currentThemeId = readInitialTheme();
+  let current = initialSeason();
+  let scene;
+  let trigger;
+  let menu;
 
-  /** 立刻应用 2D 属性，避免首屏闪烁 */
-  function applyDomTheme(id) {
-    const theme = THEME_MAP[id] || THEME_MAP.classic;
-    if (theme.id === 'classic') {
-      document.documentElement.removeAttribute('data-theme');
-    } else {
-      document.documentElement.setAttribute('data-theme', theme.id);
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme.themeColor);
-  }
-
-  applyDomTheme(currentThemeId);
-
-  // =========================================================================
-  // 3D 沙盘档位 B 换肤引擎
-  // =========================================================================
-  const sceneState = {
-    bound: false,
-    lab: null,
-    origApplyMood: null,
-    origBackdrop: null,
-    origTableMap: null,
-    tableMesh: null,
-    tableTextures: {},
-    waterMeshes: [],
-    vertexRecords: [], // { attr, orig: Float32Array, role: 'terrain'|'strata'|'plinth'|'buildings' }
-    windowRecords: [], // { mat, origIntensity }
-  };
-
-  /** 动态生成主题专属桌面纹理（与原版圆盘 UV 完全兼容） */
-  function getTableTexture(style, origMap) {
-    if (!style || !origMap) return origMap;
-    if (sceneState.tableTextures[style]) return sceneState.tableTextures[style];
-
-    const N = 1024;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = N;
-    const ctx = canvas.getContext('2d');
-
-    if (style === 'scada') {
-      ctx.fillStyle = '#081322';
-      ctx.fillRect(0, 0, N, N);
-      // 细微科技网格
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= N; i += 32) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, N);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(N, i);
-        ctx.stroke();
+  // 地表顶点是线性 RGB。用原始草色的亮度保留草甸、农田、河岸的纹理。
+  function terrainPainter(ground) {
+    const { color, normal } = ground.geometry.attributes;
+    const base = color.array.slice();
+    return id => {
+      const warm = id === 'autumn';
+      const spring = id === 'spring';
+      const dst = color.array;
+      for (let i = 0; i < base.length; i += 3) {
+        const r = base[i], g = base[i + 1], b = base[i + 2];
+        if (id === 'winter') {
+          // 陡峭崖壁少积雪，地表的明暗起伏在雪下依然可见。
+          const up = Math.max(0, normal.array[i + 1]);
+          const frost = Math.min(0.69, 0.38 + g * 1.3) * up * up;
+          dst[i] = frost * 0.73 + r * 0.18;
+          dst[i + 1] = frost * 0.87 + g * 0.18;
+          dst[i + 2] = frost * 1.04 + b * 0.18;
+        } else {
+          const grass = Math.max(0, Math.min(1, (g - r) * 38, (g - b) * 22));
+          const baseWeight = 1 - grass;
+          dst[i] = baseWeight * r + grass * (warm ? g * 2.25 : r * (spring ? 1.72 : 0.77));
+          dst[i + 1] = g * (baseWeight + grass * (warm ? 1.33 : spring ? 2.15 : 1.55));
+          dst[i + 2] = b * (baseWeight + grass * (spring ? 1.95 : 1.45));
+        }
       }
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i <= N; i += 128) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, N);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(N, i);
-        ctx.stroke();
-      }
-      const g = ctx.createRadialGradient(N / 2, N / 2, N * 0.12, N / 2, N / 2, N / 2);
-      g.addColorStop(0, 'rgba(5, 12, 24, 0)');
-      g.addColorStop(0.42, 'rgba(5, 12, 24, 0.55)');
-      g.addColorStop(0.66, 'rgba(5, 12, 24, 0.96)');
-      g.addColorStop(1, 'rgba(5, 12, 24, 1)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, N, N);
-    } else if (style === 'blueprint') {
-      ctx.fillStyle = '#0b254c';
-      ctx.fillRect(0, 0, N, N);
-      // 工程蓝图方格纸（次格 + 主格）
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.16)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= N; i += 24) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, N);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(N, i);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(191, 219, 254, 0.34)';
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i <= N; i += 120) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, N);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(N, i);
-        ctx.stroke();
-      }
-      const g = ctx.createRadialGradient(N / 2, N / 2, N * 0.15, N / 2, N / 2, N / 2);
-      g.addColorStop(0, 'rgba(6, 22, 48, 0)');
-      g.addColorStop(0.45, 'rgba(6, 22, 48, 0.45)');
-      g.addColorStop(0.7, 'rgba(6, 22, 48, 0.95)');
-      g.addColorStop(1, 'rgba(6, 22, 48, 1)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, N, N);
-    } else if (style === 'classroom') {
-      ctx.fillStyle = '#e5ecf3';
-      ctx.fillRect(0, 0, N, N);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= N; i += 64) {
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(N, i);
-        ctx.stroke();
-      }
-      const g = ctx.createRadialGradient(N / 2, N / 2, N * 0.14, N / 2, N / 2, N / 2);
-      g.addColorStop(0, 'rgba(203, 213, 225, 0)');
-      g.addColorStop(0.55, 'rgba(194, 213, 234, 0.65)');
-      g.addColorStop(0.85, 'rgba(194, 213, 234, 1)');
-      g.addColorStop(1, 'rgba(194, 213, 234, 1)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, N, N);
-    } else if (style === 'clay') {
-      ctx.fillStyle = '#eae8e2';
-      ctx.fillRect(0, 0, N, N);
-      const g = ctx.createRadialGradient(N / 2, N / 2, N * 0.15, N / 2, N / 2, N / 2);
-      g.addColorStop(0, 'rgba(212, 210, 204, 0)');
-      g.addColorStop(0.55, 'rgba(212, 210, 204, 0.65)');
-      g.addColorStop(0.85, 'rgba(212, 210, 204, 1)');
-      g.addColorStop(1, 'rgba(212, 210, 204, 1)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, N, N);
-    }
-
-    const TexCtor = origMap.constructor;
-    const tex = new TexCtor(canvas);
-    tex.colorSpace = origMap.colorSpace;
-    tex.anisotropy = origMap.anisotropy || 4;
-    tex.needsUpdate = true;
-    sceneState.tableTextures[style] = tex;
-    return tex;
-  }
-
-  /** 判断某个对象是否在“锁定排除列表”内（仪表、线路、三相母线、机组、窗户发光等） */
-  function buildExcludedSet(world) {
-    const excluded = new Set();
-    const markTree = (obj) => {
-      if (!obj) return;
-      excluded.add(obj);
-      if (obj.children) {
-        for (const c of obj.children) markTree(c);
-      }
+      color.needsUpdate = true;
     };
-    markTree(world.yardRest); // 含三相母线与设备
-    markTree(world.turbo?.group); // 汽轮机转子
-    markTree(world.machine?.group); // 同步机转子
-    markTree(world.steam?.mesh); // 蒸汽粒子
-    markTree(world.traffic?.mesh || world.traffic?.group); // 车流
-    if (world.windows) {
-      for (const w of Object.values(world.windows)) {
-        markTree(w?.mesh);
-      }
-    }
-    return excluded;
   }
 
-  /** 绑定并备份 3D 场景中的环境对象（只执行一次） */
+  // 屋面和设备共用合批网格。按建模色和法线筛选，避免覆盖母线、釉砖立面与窗户。
+  function roofPainter(mesh) {
+    const { normal, color } = mesh.geometry.attributes;
+    const roofs = new Set([0xa35d47, 0x9c5440, 0x5e6a72, 0xc0985a, 0x8a4f3e,
+      0x8e8a80, 0x8fa0a8, 0x7f8c93, 0xb7674c]);
+    const sample = mesh.material.color.clone();
+    const faces = [];
+    for (let i = 0; i < color.count; i += 3) {
+      if (normal.getY(i) < 0.4) continue;
+      // 合批器在 Three.js 读入 sRGB 后还做过一次线性转换。
+      const hex = sample.fromBufferAttribute(color, i).convertLinearToSRGB().getHex();
+      if (roofs.has(hex)) faces.push(i);
+    }
+    const base = color.array.slice();
+    return snowy => {
+      for (const i of faces) {
+        for (let j = i; j < i + 3; j++) {
+          if (snowy) color.setXYZ(j, 0.83, 0.91, 1);
+          else color.setXYZ(j, base[j * 3], base[j * 3 + 1], base[j * 3 + 2]);
+        }
+      }
+      color.needsUpdate = true;
+    };
+  }
+
+  function treePainter(mesh, pine) {
+    // 树干和叶冠共用几何体，单独克隆材质，保留原场景的实例化和阴影。
+    const material = mesh.material.clone();
+    mesh.material = material;
+    const snow = { value: 0 };
+    material.customProgramCacheKey = () => 'season-tree-' + pine;
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uSnow = snow;
+      shader.vertexShader = 'varying vec2 vCrown;\n' + shader.vertexShader.replace(
+        '#include <color_vertex>', `#include <color_vertex>
+          vCrown = vec2(position.y, normal.y);
+          if (color.r < 0.5) {
+            vColor.rgb = vec3(0.065, 0.032, 0.014);
+            vCrown.y = -2.0;
+          }`);
+      shader.fragmentShader = 'varying vec2 vCrown; uniform float uSnow;\n' +
+        shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+          float cap = ${pine
+            ? 'smoothstep(0.08, 0.26, vCrown.y) * max(smoothstep(1.69, 1.79, vCrown.x), smoothstep(0.2, 0.33, mod(vCrown.x - 0.35, 0.55)))'
+            : 'smoothstep(0.14, 0.55, vCrown.y + (vCrown.x - 1.0) * 0.4)'};
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.94, 1.0), cap * uSnow);`);
+    };
+    return season => {
+      snow.value = Number(season.id === 'winter');
+      const palette = pine ? season.pines : season.leaves;
+      const tint = material.color.clone();
+      // 同一棵树在不同画质下颜色一致，包括低画质暂时隐藏的实例。
+      for (let i = 0; i < mesh.instanceColor.count; i++) {
+        const seed = Math.imul(i + 1, 2654435761) >>> 0;
+        tint.setHex(palette[seed % palette.length]).multiplyScalar(0.73 + 0.34 * (seed / 4294967296));
+        mesh.setColorAt(i, tint);
+      }
+      mesh.instanceColor.needsUpdate = true;
+    };
+  }
+  // 每片花瓣、落叶或雪花只需两个三角形。实例矩阵存放起点、大小，
+  // 风摆、翻转和下落由 GPU 按场景时间计算，不逐帧上传几千组矩阵。
+  function makeWeather({ world, stage }) {
+    const InstancedMesh = world.steam.mesh.constructor;
+    const ground = world.terrain.ground.geometry;
+    const BufferGeometry = ground.constructor;
+    const Position = ground.attributes.position.constructor;
+    const ShaderMaterial = stage.backdrop.material.constructor;
+    const quad = new BufferGeometry();
+    quad.setAttribute('position', new Position(new Float32Array([
+      -1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0,
+    ]), 3));
+    quad.setIndex([0, 1, 2, 0, 2, 3]);
+    const uniforms = { uTime: { value: 0 }, uWinter: { value: false } };
+    const material = new ShaderMaterial({
+      uniforms, depthWrite: false, transparent: true,
+      vertexShader: `
+        uniform float uTime;
+        uniform bool uWinter;
+        varying vec2 vUV;
+        varying vec3 vTint;
+        void main() {
+          vec3 center = instanceMatrix[3].xyz;
+          float seed = fract(dot(center.xz, vec2(0.157, 0.773)));
+          float t = uTime * (0.7 + 0.6 * fract(seed * 31.7));
+          float age = fract(seed + t * (uWinter ? 0.093 : 0.115));
+          float sway = t * (uWinter ? 1.1 : 2.2) + seed * 60.0;
+          center.x += (age - 0.5) * 3.0 + sin(sway) * 0.5;
+          center.z += cos(sway * 0.7) * 0.65;
+          center.y += (1.0 - age) * (uWinter ? 23.0 : 12.0);
+          vec4 eye = modelViewMatrix * vec4(center, 1.0);
+          vec2 p = position.xy;
+          if (!uWinter) {
+            p *= vec2(1.65, 0.28 + 0.55 * abs(sin(sway * 0.7)));
+            float c = cos(sway), s = sin(sway);
+            p = mat2(c, s, -s, c) * p;
+          }
+          float fade = min(1.0, min(age * 9.0, (1.0 - age) * 14.0));
+          eye.xy += p * instanceMatrix[0].x * fade;
+          gl_Position = projectionMatrix * eye;
+          vUV = position.xy;
+          vTint = instanceColor;
+        }`,
+      fragmentShader: `
+        varying vec2 vUV;
+        varying vec3 vTint;
+        void main() {
+          float alpha = 1.0 - smoothstep(0.42, 1.0, dot(vUV, vUV));
+          gl_FragColor = vec4(vTint, alpha * 0.92);
+        }`,
+    });
+    const maxCount = Math.max(...SEASONS.map(s => s.count));
+    const particles = new InstancedMesh(quad, material, maxCount);
+    particles.name = 'season-weather';
+    particles.frustumCulled = false;
+    particles.visible = false;
+    const dummy = world.steam.dummy.clone();
+    dummy.rotation.set(0, 0, 0);
+    for (let i = 0; i < maxCount; i++) {
+      const x = Math.random() * 236 - 118, z = Math.random() * 146 - 73;
+      dummy.position.set(x, Math.max(0, world.ground(x, z)), z);
+      dummy.scale.setScalar(0.075 + Math.random() * 0.135);
+      dummy.updateMatrix();
+      particles.setMatrixAt(i, dummy.matrix);
+    }
+    world.root.add(particles);
+    const tint = stage.key.color.clone();
+    return {
+      set(season) {
+        uniforms.uWinter.value = season.id === 'winter';
+        for (let i = 0; i < season.count; i++) {
+          particles.setColorAt(i, tint.setHex(season.drift[i % season.drift.length]));
+        }
+        if (particles.instanceColor) particles.instanceColor.needsUpdate = true;
+      },
+      update() {
+        particles.visible = current.count > 0 && !stage.reducedMotion;
+        particles.count = stage.tier === 'low' ? Math.ceil(current.count * 0.55) : current.count;
+        uniforms.uTime.value = stage.time;
+      },
+    };
+  }
+
   function bindScene(lab) {
-    if (sceneState.bound || !lab?.stage || !lab?.world) return;
-    const { stage, world } = lab;
-    sceneState.lab = lab;
-
-    // 1. 备份背景球原始色
-    const bdUni = stage.backdrop?.material?.uniforms;
-    if (bdUni?.uDeep && bdUni?.uWarm) {
-      sceneState.origBackdrop = {
-        deep: bdUni.uDeep.value.getHex(),
-        warm: bdUni.uWarm.value.getHex(),
-      };
+    const { world, stage } = lab;
+    const terrain = terrainPainter(world.terrain.ground);
+    const water = new Set(world.terrain.group.children[4].children.map(m => m.material));
+    const trees = [], roofs = [];
+    for (const node of world.root.children) {
+      // 主建筑网格为直接挂载的非索引合批网格，排除独立开关场和车流。
+      if (node.isMesh && !node.isInstancedMesh && node !== world.yardRest &&
+          node.material.vertexColors && !node.geometry.index) roofs.push(roofPainter(node));
+      const [pines, deciduous] = node.children;
+      if (node.children.length === 2 && pines.instanceColor && deciduous.instanceColor) {
+        trees.push(treePainter(pines, true), treePainter(deciduous, false));
+      }
     }
-
-    // 2. 分类采集 terrain.group 下的 5 个固定角色
-    const tChildren = world.terrain?.group?.children || [];
-    const registeredAttrs = new Set();
-
-    const recordVertexMesh = (mesh, role) => {
-      if (!mesh?.isMesh) return;
-      const mat = mesh.material;
-      if (!mat || mat.isShaderMaterial) return;
-      const colorAttr = mesh.geometry?.attributes?.color;
-      if (!colorAttr || registeredAttrs.has(colorAttr)) return;
-      registeredAttrs.add(colorAttr);
-      sceneState.vertexRecords.push({
-        attr: colorAttr,
-        orig: new Float32Array(colorAttr.array),
-        role,
-      });
+    const weather = makeWeather(lab);
+    const applyMood = stage.applyMood.bind(stage);
+    const light = stage.key.color.clone(), shade = stage.fill.color.clone();
+    stage.applyMood = dt => {
+      applyMood(dt);
+      // 在原有时段光照上混合，让夜间实验仍能自然变暗。
+      stage.key.color.lerp(light, 0.72 * (1 - stage.night));
+      stage.fill.color.lerp(shade, 0.55 * (1 - stage.night));
+      stage.fill.intensity *= 1.18;
+      if (current.id === 'winter') stage.post.gradeMat.uniforms.uBloom.value *= 0.32;
+      weather.update();
     };
-
-    if (tChildren[0]) recordVertexMesh(tChildren[0], 'terrain'); // 地形草地山体
-    if (tChildren[1]) recordVertexMesh(tChildren[1], 'strata'); // 剖面土层
-    if (tChildren[2]) recordVertexMesh(tChildren[2], 'plinth'); // 底座与包角
-
-    // 桌面圆盘（带木纹 Canvas 贴图）
-    if (tChildren[3]?.isMesh && tChildren[3].material?.map) {
-      sceneState.tableMesh = tChildren[3];
-      sceneState.origTableMap = tChildren[3].material.map;
-    }
-
-    // 水体分组（河流、水库、剖面深水）
-    if (tChildren[4]) {
-      const seenMats = new Set();
-      tChildren[4].traverse((obj) => {
-        if (!obj.isMesh || !obj.material || obj.material.isShaderMaterial) return;
-        const m = obj.material;
-        if (seenMats.has(m)) return;
-        seenMats.add(m);
-        sceneState.waterMeshes.push({
-          mat: m,
-          isDeep: m.side === 2, // 剖面深水设置了 side: 2
-          origColor: m.color ? m.color.getHex() : null,
-          origRoughness: m.roughness,
-          origMetalness: m.metalness,
-        });
-      });
-    }
-
-    // 3. 采集 world.root 下其余环境建筑与植被（严格跳过锁定对象与线路）
-    const excluded = buildExcludedSet(world);
-    const terrainGroup = world.terrain?.group;
-    world.root.traverse((obj) => {
-      if (obj === terrainGroup || excluded.has(obj)) return;
-      // 跳过 terrain.group 内部（上面已经分类采集）
-      let p = obj.parent;
-      while (p) {
-        if (p === terrainGroup || excluded.has(p)) return;
-        p = p.parent;
+    return season => {
+      const snowy = season.id === 'winter';
+      terrain(season.id);
+      for (const paint of trees) paint(season);
+      for (const paint of roofs) paint(snowy);
+      for (const mat of water) {
+        mat.color.setHex(season.water[mat.side === 2 ? 1 : 0]);
+        mat.roughness = snowy ? 0.36 : 0.17;
       }
-      if (!obj.isMesh || !obj.material || obj.material.isShaderMaterial) return;
-      if (obj.material.vertexColors && obj.geometry?.attributes?.color) {
-        recordVertexMesh(obj, 'buildings');
-      }
-    });
-
-    // 4. 备份窗口发光材质（仅用于在夜景调度主题里略微增强城市灯火氛围）
-    if (world.windows) {
-      const seenWinMats = new Set();
-      for (const w of Object.values(world.windows)) {
-        const mat = w?.mesh?.material;
-        if (mat && typeof mat.emissiveIntensity === 'number' && !seenWinMats.has(mat)) {
-          seenWinMats.add(mat);
-          sceneState.windowRecords.push({ mat, origIntensity: mat.emissiveIntensity });
-        }
-      }
-    }
-
-    // 5. 包装 stage.applyMood，使每帧光照和后处理都能稳定叠加当前主题
-    sceneState.origApplyMood = stage.applyMood.bind(stage);
-    stage.applyMood = (dt) => {
-      sceneState.origApplyMood(dt);
-      applyFrameLighting();
+      const bg = stage.backdrop.material.uniforms;
+      bg.uDeep.value.setHex(season.backdrop[0]);
+      bg.uWarm.value.setHex(season.backdrop[1]);
+      light.setHex(season.light);
+      shade.setHex(season.shade);
+      weather.set(season);
+      stage.applyMood(0);
     };
-
-    sceneState.bound = true;
-    applySceneTheme(currentThemeId);
   }
 
-  /** 每帧光照、背景球、环境强度与后处理调色（由包装后的 applyMood 调用） */
-  function applyFrameLighting() {
-    const lab = sceneState.lab;
-    if (!lab?.stage) return;
-    const theme = THEME_MAP[currentThemeId];
-    const sc = theme?.scene;
-    const { stage } = lab;
-
-    if (!sc) {
-      // classic：还原背景球原始色，灯光与后处理直接用原版 applyMood 的结果
-      const bdUni = stage.backdrop?.material?.uniforms;
-      if (bdUni && sceneState.origBackdrop) {
-        bdUni.uDeep.value.setHex(sceneState.origBackdrop.deep);
-        bdUni.uWarm.value.setHex(sceneState.origBackdrop.warm);
-      }
-      return;
-    }
-
-    // 保留原版昼夜 mood 带来的轻微动态呼吸感（在实验需要切夜晚时仍可感知变化）
-    const night = stage.night || 0;
-    const nightDim = 1 - night * 0.22;
-
-    if (sc.backdrop && stage.backdrop?.material?.uniforms) {
-      const u = stage.backdrop.material.uniforms;
-      u.uDeep.value.setHex(sc.backdrop.deep);
-      u.uWarm.value.setHex(sc.backdrop.warm);
-      u.uGlow.value = sc.backdrop.glow * (1 - night * 0.25);
-    }
-    if (sc.key && stage.key) {
-      stage.key.color.setHex(sc.key.color);
-      stage.key.intensity = sc.key.intensity * nightDim;
-    }
-    if (sc.fill && stage.fill) {
-      stage.fill.color.setHex(sc.fill.color);
-      if (stage.fill.groundColor) stage.fill.groundColor.setHex(sc.fill.ground);
-      stage.fill.intensity = sc.fill.intensity * (1 - night * 0.12);
-    }
-    if (sc.rim && stage.rim) {
-      stage.rim.color.setHex(sc.rim.color);
-      stage.rim.intensity = sc.rim.intensity;
-    }
-    if (typeof sc.envIntensity === 'number') {
-      stage.scene.environmentIntensity = sc.envIntensity;
-    }
-    if (sc.grade && stage.post?.gradeMat?.uniforms) {
-      const g = stage.post.gradeMat.uniforms;
-      if (g.uExposure) g.uExposure.value = sc.grade.exposure;
-      if (g.uTint) g.uTint.value.setRGB(sc.grade.tint[0], sc.grade.tint[1], sc.grade.tint[2]);
-      if (g.uBloom) g.uBloom.value = sc.grade.bloom;
-    }
+  function icon(season) {
+    return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${season.icon}</svg>`;
   }
 
-  /** 应用 3D 沙盘静态环境材质与色板 */
-  function applySceneTheme(id) {
-    if (!sceneState.bound) return;
-    const theme = THEME_MAP[id] || THEME_MAP.classic;
-    const sc = theme.scene;
-
-    // 1. 重算各角色顶点色（地形、剖面、底座、建筑植被）
-    for (const rec of sceneState.vertexRecords) {
-      const dst = rec.attr.array;
-      const src = rec.orig;
-      if (!sc || !sc.roles?.[rec.role]) {
-        dst.set(src);
-      } else {
-        const mapFn = sc.roles[rec.role];
-        for (let i = 0; i < src.length; i += 3) {
-          const [nr, ng, nb] = mapFn(src[i], src[i + 1], src[i + 2]);
-          dst[i] = nr;
-          dst[i + 1] = ng;
-          dst[i + 2] = nb;
-        }
-      }
-      rec.attr.needsUpdate = true;
-    }
-
-    // 2. 切换桌面纹理
-    if (sceneState.tableMesh && sceneState.origTableMap) {
-      const targetMap = sc?.tableStyle
-        ? getTableTexture(sc.tableStyle, sceneState.origTableMap)
-        : sceneState.origTableMap;
-      if (sceneState.tableMesh.material.map !== targetMap) {
-        sceneState.tableMesh.material.map = targetMap;
-        sceneState.tableMesh.material.needsUpdate = true;
-      }
-    }
-
-    // 3. 切换水体材质
-    for (const w of sceneState.waterMeshes) {
-      if (!sc?.water) {
-        if (w.origColor !== null && w.mat.color) w.mat.color.setHex(w.origColor);
-        if (w.origRoughness !== undefined) w.mat.roughness = w.origRoughness;
-        if (w.origMetalness !== undefined) w.mat.metalness = w.origMetalness;
-      } else {
-        if (w.mat.color) w.mat.color.setHex(w.isDeep ? sc.water.deep : sc.water.color);
-        if (w.mat.roughness !== undefined) w.mat.roughness = sc.water.roughness;
-        if (w.mat.metalness !== undefined) w.mat.metalness = sc.water.metalness;
-      }
-      w.mat.needsUpdate = true;
-    }
-
-    // 4. 调整城市窗户发光氛围
-    for (const win of sceneState.windowRecords) {
-      win.mat.emissiveIntensity = sc?.windowBoost
-        ? win.origIntensity * sc.windowBoost
-        : win.origIntensity;
-    }
-
-    // 5. 立即刷新光照和背景
-    if (sceneState.origApplyMood) {
-      sceneState.origApplyMood(0);
-    }
-    applyFrameLighting();
+  // 同一条河与铁塔作为四张缩略图的参照物。
+  function landscape({ id, sky }) {
+    const [top, horizon, ridge, hill, meadow, crown, shadow] = sky;
+    const snow = id === 'winter';
+    const tree = (x, y, scale, fill) => `<g transform="translate(${x} ${y}) scale(${scale})">
+      <path stroke="#503c32" stroke-width="2.5" d="M0 0v-16"/>
+      <path fill="${shadow}" d="M-13-11a13 13 0 1 1 26 0Q0-1-13-11"/>
+      <path fill="${fill}" d="M-13-13a13 13 0 0 1 26-2Q7-7 2-11Q-4-6-13-13"/>
+    </g>`;
+    return `<svg class="season-scene" viewBox="0 0 150 78" aria-hidden="true">
+      <defs><linearGradient id="sky-${id}" x2="0" y2="1"><stop stop-color="${top}"/>
+        <stop offset="1" stop-color="${horizon}"/></linearGradient></defs>
+      <path fill="url(#sky-${id})" d="M0 0h150v50H0z"/>
+      <circle cx="106" cy="23" r="11" fill="#fff7d5"/>
+      <path fill="${ridge}" d="M0 35 20 25 46 40 84 20 123 40 150 27V60H0Z"/>
+      <path fill="${hill}" d="M0 37Q30 31 72 46Q102 33 150 38V78H0Z"/>
+      <path fill="${meadow}" d="M0 39Q55 56 93 47T150 46V78H0Z"/>
+      <path fill="${snow ? '#77a4c8' : '#84c9cc'}" d="M80 46Q107 50 76 55T93 64Q126 71 94 78H59Q101 70 69 65T70 54Q99 50 80 46"/>
+      <g fill="none" stroke="#32434a" stroke-width="1.25" stroke-linejoin="round">
+        <path d="M36 54 44 13 52 54 39 39 48 30 41 22 46 22 40 30 49 39 36 54M32 22h24l-12-6zM29 31h30l-15-6z"/>
+        <path stroke-width=".85" d="M-2 17Q13 30 32 22M-2 28Q10 38 29 31M56 22Q110 44 156 11M59 31Q102 51 156 21"/>
+      </g>
+      ${tree(15, 63, 1.15, crown)}${tree(31, 68, 0.8, shadow)}
+      ${tree(138, 57, 1.24, shadow)}${tree(119, 66, 1.15, crown)}${tree(144, 73, 0.96, crown)}
+      ${snow ? '<path fill="#fff" stroke="#fff" stroke-width="2.8" stroke-linecap="round" d="M15 12h0m47 4h0m12 21h0m45-27h0m9 20h0M51 62h0m79-15h0M26 41h0"/>' : ''}
+    </svg>`;
   }
-
-  /** 对外统一的切主题入口 */
-  function setTheme(id, persist = true) {
-    const nextId = VALID_IDS.includes(id) ? id : 'classic';
-    currentThemeId = nextId;
-    applyDomTheme(nextId);
-    applySceneTheme(nextId);
-    updateSwitcherUi();
+  function setSeason(season, persist = true) {
+    current = season;
+    document.documentElement.dataset.theme = season.id;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', season.themeColor);
     if (persist) {
-      try {
-        localStorage.setItem(STORAGE_KEY, nextId);
-      } catch {}
+      try { localStorage.setItem(STORAGE_KEY, season.id); } catch {}
     }
-  }
-
-  // =========================================================================
-  // 顶栏主题切换按钮与悬浮菜单 UI
-  // =========================================================================
-  let switcherEl = null;
-  let popoverEl = null;
-  let triggerBtn = null;
-  let toastTimer = null;
-
-  /** 切换皮肤后的顶部轻量提示 */
-  function showThemeToast(theme) {
-    let el = document.querySelector('.theme-toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.className = 'theme-toast';
-      document.body.appendChild(el);
+    if (trigger) {
+      trigger.innerHTML = icon(season);
+      trigger.setAttribute('aria-label', `切换季节，当前为${season.name}`);
+      for (const btn of menu.querySelectorAll('.theme-option')) {
+        const active = btn.dataset.themeId === season.id;
+        btn.setAttribute('aria-checked', String(active));
+        btn.tabIndex = active ? 0 : -1;
+      }
     }
-    el.textContent = `皮肤：${theme.name} · ${theme.desc}`;
-    el.classList.add('show');
-    if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => {
-      el.classList.remove('show');
-    }, 1800);
+    scene?.(season);
   }
 
-  /** 一键循环切换下一套皮肤 */
-  function cycleTheme() {
-    const idx = VALID_IDS.indexOf(currentThemeId);
-    const nextId = VALID_IDS[(idx + 1) % VALID_IDS.length];
-    setTheme(nextId, true);
-    showThemeToast(THEME_MAP[nextId]);
-  }
-
-  function updateSwitcherUi() {
-    const cur = THEME_MAP[currentThemeId] || THEME_MAP.classic;
-    if (triggerBtn) {
-      triggerBtn.setAttribute('aria-label', `一键换肤：${cur.name}（右键选列表）`);
-    }
-    if (!popoverEl) return;
-    const options = popoverEl.querySelectorAll('.theme-option');
-    options.forEach((btn) => {
-      const active = btn.dataset.themeId === currentThemeId;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-checked', active ? 'true' : 'false');
-    });
-  }
-
-  function closePopover() {
-    if (!popoverEl || popoverEl.hidden) return;
-    popoverEl.hidden = true;
-    triggerBtn?.classList.remove('on');
-    triggerBtn?.setAttribute('aria-expanded', 'false');
-  }
-
-  function togglePopover() {
-    if (!popoverEl) return;
-    const nextOpen = popoverEl.hidden;
-    popoverEl.hidden = !nextOpen;
-    triggerBtn?.classList.toggle('on', nextOpen);
-    triggerBtn?.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-  }
-
-  function mountSwitcher() {
-    if (switcherEl && document.body.contains(switcherEl)) return;
-    const topbar = document.querySelector('#hud .topbar');
-    if (!topbar) return;
-    // 找到右侧按钮组（最后一个直接子元素）
-    const rightGroup = topbar.lastElementChild;
-    if (!rightGroup) return;
-
+  function mountSwitcher(group) {
     const wrap = document.createElement('div');
     wrap.className = 'theme-switcher-wrap';
+    wrap.innerHTML = `<button type="button" class="ibtn" aria-haspopup="menu" aria-expanded="false"
+        aria-controls="season-menu" data-testid="theme-btn"></button>
+      <div class="theme-popover" id="season-menu" role="menu" aria-label="沙盘四季" data-testid="theme-menu" hidden>
+        <div class="theme-popover-head" aria-hidden="true">沙盘四季</div>
+        ${SEASONS.map(s => `<button type="button" class="theme-option" role="menuitemradio"
+          data-theme-id="${s.id}" data-testid="theme-opt-${s.id}">
+          ${landscape(s)}
+          <span class="season-caption"><strong>${s.name}</strong>${s.desc}</span>
+          <svg class="theme-check" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" fill="var(--panel-solid)"/>
+            <path d="m5 10 3.5 3.5 6.5-7" fill="none" stroke="currentColor" stroke-width="2"/>
+          </svg></button>`).join('')}
+      </div>`;
+    trigger = wrap.querySelector('button');
+    menu = wrap.querySelector('.theme-popover');
+    const options = [...menu.querySelectorAll('.theme-option')];
+    const settings = group.querySelector('[data-testid="settings"],[aria-label*="设置"]');
+    group.insertBefore(wrap, settings || group.firstChild);
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ibtn';
-    btn.setAttribute('aria-label', '切换皮肤');
-    btn.setAttribute('aria-haspopup', 'menu');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.dataset.testid = 'theme-btn';
-    btn.innerHTML =
-      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/>' +
-      '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/>' +
-      '<circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/>' +
-      '<circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/>' +
-      '<circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/>' +
-      '</svg>';
-
-    const pop = document.createElement('div');
-    pop.className = 'theme-popover';
-    pop.hidden = true;
-    pop.setAttribute('role', 'menu');
-    pop.dataset.testid = 'theme-menu';
-
-    const head = document.createElement('div');
-    head.className = 'theme-popover-head';
-    head.innerHTML = '<span>界面与沙盘皮肤</span><span>5 套</span>';
-    pop.appendChild(head);
-
-    for (const t of THEMES) {
-      const opt = document.createElement('button');
-      opt.type = 'button';
-      opt.className = 'theme-option';
-      opt.setAttribute('role', 'menuitemradio');
-      opt.dataset.themeId = t.id;
-      opt.dataset.testid = `theme-opt-${t.id}`;
-      opt.innerHTML =
-        `<span class="theme-swatch" style="background:linear-gradient(135deg,${t.swatch[0]} 50%,${t.swatch[1]} 50%)"></span>` +
-        `<span class="theme-meta"><span class="theme-name">${t.name}</span><span class="theme-desc">${t.desc}</span></span>` +
-        `<svg class="theme-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>`;
-      opt.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setTheme(t.id, true);
-        showThemeToast(t);
-        closePopover();
-      });
-      pop.appendChild(opt);
+    function toggle(open, restore = false) {
+      menu.hidden = !open;
+      trigger.classList.toggle('on', open);
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        menu.style.right = '0px';
+        const left = wrap.getBoundingClientRect().right - menu.offsetWidth;
+        if (left < 10) menu.style.right = (left - 10) + 'px';
+        menu.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
+      } else if (restore) trigger.focus({ preventScroll: true });
     }
-
-    // 左键单击：直接一键循环切换下一套皮肤；右键：打开皮肤列表精准直达
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closePopover();
-      cycleTheme();
-    });
-    btn.addEventListener('contextmenu', (e) => {
+    trigger.addEventListener('click', () => toggle(menu.hidden));
+    trigger.addEventListener('contextmenu', e => {
       e.preventDefault();
-      e.stopPropagation();
-      togglePopover();
+      toggle(menu.hidden);
     });
-
-    wrap.appendChild(btn);
-    wrap.appendChild(pop);
-
-    // 插入到“设置”按钮前面（如果找不到就插到最前面）
-    const settingsBtn = rightGroup.querySelector('[data-testid="settings"], [aria-label*="设置"]');
-    if (settingsBtn && settingsBtn.parentElement === rightGroup) {
-      rightGroup.insertBefore(wrap, settingsBtn);
-    } else {
-      rightGroup.insertBefore(wrap, rightGroup.firstChild);
-    }
-
-    switcherEl = wrap;
-    popoverEl = pop;
-    triggerBtn = btn;
-    updateSwitcherUi();
+    options.forEach((button, i) => button.addEventListener('click', () => {
+      setSeason(SEASONS[i]);
+      toggle(false, true);
+    }));
+    wrap.addEventListener('keydown', e => {
+      const i = options.indexOf(e.target);
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[e.key];
+      if (e.key === 'Escape' && !menu.hidden) toggle(false, true);
+      else if (step && menu.hidden) toggle(true);
+      else if (step && i >= 0) options[(i + step + 4) % 4].focus();
+      else return;
+      e.stopPropagation();
+      e.preventDefault();
+    });
+    const closeOutside = e => {
+      if (!menu.hidden && !wrap.contains(e.target)) toggle(false);
+    };
+    document.addEventListener('pointerdown', closeOutside, true);
+    document.addEventListener('focusin', closeOutside);
+    window.addEventListener('resize', () => toggle(false));
   }
 
-  // 点击空白处或按 Esc 关闭主题菜单
-  document.addEventListener('click', (e) => {
-    if (switcherEl && !switcherEl.contains(e.target)) {
-      closePopover();
-    }
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePopover();
-  });
-
-  // 轮询等待 window.__lab 与 #hud 挂载完成（主模块异步加载字体与 3D 场景）
-  let pollCount = 0;
-  function waitForLab() {
-    if (window.__lab?.stage && window.__lab?.world) {
-      bindScene(window.__lab);
-      mountSwitcher();
+  let attempts = 0;
+  function init() {
+    const group = document.querySelector('#hud .topbar .top-right');
+    if (!window.__lab?.world || !group) {
+      if (++attempts < 300) window.setTimeout(init, 100);
       return;
     }
-    if (pollCount++ < 300) {
-      window.setTimeout(waitForLab, 100);
-    }
+    mountSwitcher(group);
+    scene = bindScene(window.__lab);
+    setSeason(current, false);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', waitForLab, { once: true });
-  } else {
-    waitForLab();
-  }
-
-  // 暴露给控制台或后续扩展使用
+  setSeason(current, false);
   window.__gridTheme = {
-    list: () => THEMES.map(({ id, name, desc }) => ({ id, name, desc })),
-    get: () => currentThemeId,
-    set: (id) => setTheme(id, true),
-    cycle: () => cycleTheme(),
+    list: () => SEASONS.map(({ id, name, desc }) => ({ id, name, desc })),
+    get: () => current.id,
+    set: id => setSeason(find(id) || SEASONS[0]),
+    cycle: () => setSeason(SEASONS[(SEASONS.indexOf(current) + 1) % SEASONS.length]),
   };
+  document.addEventListener('DOMContentLoaded', init, { once: true });
 })();
