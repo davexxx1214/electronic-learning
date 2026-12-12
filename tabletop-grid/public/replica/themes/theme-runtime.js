@@ -54,6 +54,8 @@
   }
 
   let current = initialSeason();
+  const showcaseURL = new URL('showcase/index.js', document.currentScript.src).href;
+  let showcase;
   let scene;
   let trigger;
   let menu;
@@ -324,6 +326,7 @@
       }
     }
     scene?.(season);
+    showcase?.setSeason(season.id);
   }
 
   function mountSwitcher(group) {
@@ -396,6 +399,18 @@
     mountSwitcher(group);
     scene = bindScene(window.__lab);
     setSeason(current, false);
+    const query = new URLSearchParams(location.search);
+    if (query.get('showcase') !== '0') {
+      import(showcaseURL).then(({ install }) => {
+        showcase = install(window.__lab);
+        showcase.setSeason(current.id);
+        if (query.has('tour') && query.has('shot')) {
+          import(new URL('tour.js', showcaseURL).href).then(({ tour }) => {
+            tour(window.__lab, showcase, query.get('tour'));
+          }).catch(error => console.warn('样板区对照工具未加载', error));
+        }
+      }).catch(error => console.warn('样板区未加载，保留原沙盘', error));
+    }
   }
 
   setSeason(current, false);
