@@ -221,7 +221,7 @@ export const App: React.FC = () => {
       {/* 3D 木桌沙盘视口：手机端占上半屏（收起仪表盘时全屏），桌面端全屏铺满 */}
       <div
         className={`relative w-full transition-all duration-200 md:h-full ${
-          panelCollapsed ? 'flex-1 min-h-0' : 'h-[34dvh] min-h-[190px] shrink-0'
+          panelCollapsed ? 'flex-1 min-h-0' : 'h-[34dvh] min-h-[190px] shrink-0 md:w-[calc(100%-400px)]'
         }`}
       >
         <TabletopGrid3D />

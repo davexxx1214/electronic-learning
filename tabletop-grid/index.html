@@ -1,17 +1,37 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>桌上电网 · 电力系统分析 3D 互动实验台</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="lab-root" content="%BASE_URL%" />
+    <meta name="theme-color" content="#0d0b09" />
+    <title>桌上电网 · 电力系统分析互动实验台 — 频谱之外</title>
+    <meta
+      name="description"
+      content="在一张微缩电网沙盘上亲手操作，理解电力系统分析的十四个关键概念。频谱之外出品的互动课件。"
+    />
     <link
       rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b211e'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23d4a94e'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b211e'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23c9a24a'/%3E%3C/svg%3E"
     />
+    <style>html,body{color:#f1e8d3;background:#0d0b09;height:100%;margin:0;overflow:hidden}#boot{letter-spacing:.3em;color:#c9a24a;place-items:center;font:500 15px/1.6 system-ui,sans-serif;transition:opacity .6s;display:grid;position:fixed;inset:0}#boot i{background:linear-gradient(90deg,#0000,#c9a24a,#0000) 0 0/200% 100%;width:180px;height:2px;margin:14px auto 0;animation:1.6s linear infinite boot;display:block}@keyframes boot{0%{background-position:200% 0}to{background-position:-200% 0}}</style>
+    <script type="module" crossorigin src="/replica/assets/instruments-CtTYBAR1.js"></script>
+    <script type="module" crossorigin src="/replica/assets/towers-dYfHAevu.js"></script>
+    <script type="module" crossorigin src="/replica/assets/dom-DLcxRXhe.js"></script>
+    <script type="module" crossorigin src="/replica/assets/main-3ikhRh7T.js"></script>
+    <link rel="stylesheet" crossorigin href="/replica/assets/main-BM_CNKqZ.css">
+    <link rel="stylesheet" href="/replica/themes/themes.css">
+    <link rel="stylesheet" href="/replica/themes/mobile.css">
+    <link rel="stylesheet" href="/replica/themes/auth-gate.css">
+    <script src="/replica/themes/theme-runtime.js"></script>
+    <script src="/replica/themes/ux-runtime.js"></script>
+    <script src="/replica/themes/auth-gate.js"></script>
   </head>
-  <body class="bg-[#181410] text-stone-100 antialiased overflow-hidden">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div id="app"></div>
+    <div id="boot">
+      <div>桌上电网<i></i></div>
+    </div>
+    <noscript>本实验台需要启用 JavaScript 与 WebGL。</noscript>
   </body>
 </html>

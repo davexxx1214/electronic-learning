@@ -32,6 +32,7 @@ export interface PanelReportItem {
 interface MicroProtectPanelProps {
   modelName: string;
   subtitle: string;
+  badgeText?: string;
   leds: PanelLed[];
   statusRows: PanelStatusRow[];
   settingItems: PanelSettingItem[];
@@ -55,6 +56,7 @@ const MAIN_MENUS: { id: Exclude<ScreenView, 'menu'>; label: string }[] = [
 export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
   modelName,
   subtitle,
+  badgeText = 'NARI-STYLE SIM',
   leds,
   statusRows,
   settingItems,
@@ -106,14 +108,14 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
   return (
     <div className="rounded-lg border-2 border-slate-400 bg-gradient-to-b from-slate-200 via-slate-300 to-slate-200 p-3 shadow-md select-none">
       {/* 装置铭牌 */}
-      <div className="mb-2 flex items-center justify-between border-b border-slate-400/70 pb-1.5 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="rounded bg-[#10375c] px-2 py-0.5 font-mono-num font-bold text-white">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-400/70 pb-1.5 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 rounded bg-[#10375c] px-2 py-0.5 font-mono-num font-bold text-white">
             {modelName}
           </span>
-          <span className="font-semibold text-slate-700">{subtitle}</span>
+          <span className="truncate font-semibold text-slate-700">{subtitle}</span>
         </div>
-        <span className="font-mono-num text-[10px] text-slate-500">NARI-STYLE SIM</span>
+        <span className="shrink-0 font-mono-num text-[10px] text-slate-500">{badgeText}</span>
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -244,20 +246,20 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
           </button>
         </div>
 
-        {/* 右侧：实体键盘区 */}
-        <div className="md:col-span-3 flex flex-col items-center justify-center rounded border border-slate-400/80 bg-slate-200/70 p-2">
-          <div className="grid grid-cols-3 gap-1.5">
+        {/* 右侧：实体键盘区（增大手机触控点击区域） */}
+        <div className="md:col-span-3 flex flex-col items-center justify-center rounded border border-slate-400/80 bg-slate-200/70 p-2.5">
+          <div className="grid grid-cols-3 gap-2 md:gap-1.5">
             <button
               type="button"
               onClick={handleCancel}
-              className="rounded bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow hover:bg-rose-700"
+              className="min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 rounded bg-rose-600 px-2.5 py-1.5 md:px-2 md:py-1 text-[11px] md:text-[10px] font-bold text-white shadow hover:bg-rose-700 active:scale-95"
             >
               取消
             </button>
             <button
               type="button"
               onClick={handleUp}
-              className="flex items-center justify-center rounded bg-slate-600 p-1.5 text-white shadow hover:bg-slate-700"
+              className="flex min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 items-center justify-center rounded bg-slate-600 p-2 md:p-1.5 text-white shadow hover:bg-slate-700 active:scale-95"
               title="向上"
             >
               <ChevronUp className="h-4 w-4" />
@@ -265,7 +267,7 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
             <button
               type="button"
               onClick={() => handleStepSetting(1)}
-              className="rounded bg-slate-600 px-2 py-1 text-xs font-bold text-white shadow hover:bg-slate-700"
+              className="min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 rounded bg-slate-600 px-2.5 py-1.5 md:px-2 md:py-1 text-sm md:text-xs font-bold text-white shadow hover:bg-slate-700 active:scale-95"
               title="增大选中定值"
             >
               +
@@ -274,7 +276,7 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
             <button
               type="button"
               onClick={handleCancel}
-              className="flex items-center justify-center rounded bg-slate-600 p-1.5 text-white shadow hover:bg-slate-700"
+              className="flex min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 items-center justify-center rounded bg-slate-600 p-2 md:p-1.5 text-white shadow hover:bg-slate-700 active:scale-95"
               title="返回上级"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -282,14 +284,14 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
             <button
               type="button"
               onClick={handleConfirm}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#144c7e] text-[11px] font-bold text-white shadow hover:bg-[#0f3d66]"
+              className="mx-auto flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full bg-[#144c7e] text-xs md:text-[11px] font-bold text-white shadow hover:bg-[#0f3d66] active:scale-95"
             >
               确认
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="flex items-center justify-center rounded bg-slate-600 p-1.5 text-white shadow hover:bg-slate-700"
+              className="flex min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 items-center justify-center rounded bg-slate-600 p-2 md:p-1.5 text-white shadow hover:bg-slate-700 active:scale-95"
               title="进入下级"
             >
               <ChevronRight className="h-4 w-4" />
@@ -299,7 +301,7 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
             <button
               type="button"
               onClick={handleDown}
-              className="flex items-center justify-center rounded bg-slate-600 p-1.5 text-white shadow hover:bg-slate-700"
+              className="flex min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 items-center justify-center rounded bg-slate-600 p-2 md:p-1.5 text-white shadow hover:bg-slate-700 active:scale-95"
               title="向下"
             >
               <ChevronDown className="h-4 w-4" />
@@ -307,7 +309,7 @@ export const MicroProtectPanel: React.FC<MicroProtectPanelProps> = ({
             <button
               type="button"
               onClick={() => handleStepSetting(-1)}
-              className="rounded bg-slate-600 px-2 py-1 text-xs font-bold text-white shadow hover:bg-slate-700"
+              className="min-h-[36px] min-w-[44px] md:min-h-0 md:min-w-0 rounded bg-slate-600 px-2.5 py-1.5 md:px-2 md:py-1 text-sm md:text-xs font-bold text-white shadow hover:bg-slate-700 active:scale-95"
               title="减小选中定值"
             >
               -

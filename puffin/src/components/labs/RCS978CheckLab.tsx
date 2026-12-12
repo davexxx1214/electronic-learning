@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, Cable, ClipboardCheck, Flame, Play, Sliders, Square, Trash2, Zap } from 'lucide-react';
+import { Activity, Cable, ClipboardCheck, Flame, Play, RotateCcw, Sliders, Square, Trash2, Zap } from 'lucide-react';
 import {
   DEFAULT_6I_INPUT,
   DEFAULT_RCS978_SETTINGS,
@@ -25,18 +25,25 @@ interface DiffTestRecord {
 }
 
 type TesterTab978 = 'manual' | 'ramp' | 'wiring';
+type MobileSectionTab = 'all' | 'tester' | 'panel' | 'logic';
+
+interface RCS978CheckLabProps {
+  /** 独立单页模式：隐藏特定厂商型号字样（如 RCS-978），并启用移动端增强交互 */
+  standalone?: boolean;
+}
 
 /**
- * 【微机保护 3】变压器保护装置定值检验（南瑞 RCS-978 + AD461 6V6I 测试仪 + 比率制动曲线）
+ * 【微机保护 3】变压器保护装置定值检验（微机变压器保护 + AD461 6V6I 测试仪 + 比率制动曲线）
  * 支持：手动六相试验 / 固定制动电流自动步长搜索差动门槛 / 6I 接线图 / 门电路级逻辑框图
  */
-export const RCS978CheckLab: React.FC = () => {
+export const RCS978CheckLab: React.FC<RCS978CheckLabProps> = ({ standalone = false }) => {
   const [settings, setSettings] = useState<RCS978Settings>(() => ({ ...DEFAULT_RCS978_SETTINGS }));
   const [straps, setStraps] = useState<RCS978Straps>(() => ({ ...DEFAULT_RCS978_STRAPS }));
   const [input, setInput] = useState<TesterSixISignal>(() => ({ ...DEFAULT_6I_INPUT }));
   const [outputOn, setOutputOn] = useState(false);
 
   const [testerTab, setTesterTab] = useState<TesterTab978>('manual');
+  const [mobileSection, setMobileSection] = useState<MobileSectionTab>('all');
   // 自动步长搜索制动曲线参数
   const [fixedIrA, setFixedIrA] = useState(2.0);
   const [idStartA, setIdStartA] = useState(0.2);
@@ -237,11 +244,22 @@ export const RCS978CheckLab: React.FC = () => {
     { id: 'lpTripLow', code: '8LP2', label: '跳低压侧', color: 'red', engaged: straps.lpTripLow },
   ];
 
+  const handleResetSignal = () => {
+    stopRamp();
+    setLatchedTrip(false);
+    setOutputOn(false);
+    setInput((prev) => ({ ...prev, heavyGasInput: false }));
+  };
+
+  const showPanel = mobileSection === 'all' || mobileSection === 'panel';
+  const showTester = mobileSection === 'all' || mobileSection === 'tester';
+  const showLogic = mobileSection === 'all' || mobileSection === 'logic';
+
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-slate-100 p-3.5 gap-3.5">
-      {/* 顶部实时结论 */}
+    <div className="flex h-full flex-col overflow-y-auto bg-slate-100 p-2.5 sm:p-3.5 gap-3 sm:gap-3.5">
+      {/* 顶部实时结论（移动端吸顶，滚动调参时始终可见保护动作结论与电气量） */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-4 py-2 text-xs font-semibold ${
+        className={`sticky top-0 z-20 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-1.5 sm:gap-2 rounded-md border px-3 sm:px-4 py-2 text-xs font-semibold shadow-xs ${
           evalRes.tripOutput
             ? 'border-rose-400 bg-rose-50 text-rose-800'
             : evalRes.harmonicBlocked
@@ -249,77 +267,116 @@ export const RCS978CheckLab: React.FC = () => {
               : 'border-slate-300 bg-white text-slate-700'
         }`}
       >
-        <div className="flex items-center gap-2">
-          <Zap className="h-4 w-4 shrink-0" />
-          <span>{evalRes.actionSummary}</span>
+        <div className="flex items-start sm:items-center gap-1.5 min-w-0">
+          <Zap className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0" />
+          <span className="leading-snug">{evalRes.actionSummary}</span>
         </div>
-        <div className="font-mono-num text-[11px]">
-          差流 Id = {evalRes.maxIdA.toFixed(2)} A | 制动 Ir = {evalRes.correspondingIrA.toFixed(2)} A | 门槛 {evalRes.thresholdAtWorkPointA.toFixed(2)} A
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <div className="font-mono-num text-[11px] leading-tight">
+            差流 Id={evalRes.maxIdA.toFixed(2)}A | 制动 Ir={evalRes.correspondingIrA.toFixed(2)}A | 门槛 {evalRes.thresholdAtWorkPointA.toFixed(2)}A
+          </div>
+          {(latchedTrip || outputOn) && (
+            <button
+              type="button"
+              onClick={handleResetSignal}
+              className="inline-flex shrink-0 items-center gap-1 rounded bg-slate-700 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-slate-800 active:scale-95 xl:hidden"
+            >
+              <RotateCcw className="h-3 w-3" />
+              复归
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-12">
-        {/* 左侧：RCS-978 面板 + 压板 + 门电路级逻辑框图 */}
-        <div className="xl:col-span-6 flex flex-col gap-3.5">
-          <MicroProtectPanel
-            modelName="RCS-978H"
-            subtitle="变压器成套微机保护装置（差动 + 后备 + 非电量）"
-            leds={[
-              { id: 'run', label: '运行', color: 'green', on: true },
-              { id: 'h2', label: '谐波闭锁', color: 'yellow', on: evalRes.harmonicBlocked },
-              {
-                id: 'diff',
-                label: '差动跳闸',
-                color: 'red',
-                on: latchedTrip || evalRes.diffFastAct || (evalRes.ratioDiffRawAct && !evalRes.harmonicBlocked),
-              },
-              { id: 'oc', label: '后备过流', color: 'red', on: evalRes.overcurrentAct },
-              { id: 'gas', label: '重瓦斯', color: 'red', on: evalRes.heavyGasAct },
-              { id: 'th', label: '跳高压侧', color: 'red', on: (latchedTrip || evalRes.tripOutput) && straps.lpTripHigh },
-              { id: 'tl', label: '跳低压侧', color: 'red', on: (latchedTrip || evalRes.tripOutput) && straps.lpTripLow },
-            ]}
-            statusRows={[
-              { label: 'A相 差流/制动', value: `${evalRes.phases.a.idA.toFixed(2)} / ${evalRes.phases.a.irA.toFixed(2)} A` },
-              { label: 'B相 差流/制动', value: `${evalRes.phases.b.idA.toFixed(2)} / ${evalRes.phases.b.irA.toFixed(2)} A` },
-              { label: 'C相 差流/制动', value: `${evalRes.phases.c.idA.toFixed(2)} / ${evalRes.phases.c.irA.toFixed(2)} A` },
-              { label: '二次谐波占比', value: `${effectiveInput.harmonic2Pct.toFixed(0)} %` },
-              { label: '重瓦斯开入', value: effectiveInput.heavyGasInput ? '动作' : '正常' },
-            ]}
-            settingItems={[
-              { key: 'icdMinA', label: '差动启动 Icdqd', value: settings.icdMinA, unit: 'A', step: 0.1, min: 0.2, max: 2.0 },
-              { key: 'isdA', label: '差动速断 Isd', value: settings.isdA, unit: 'A', step: 0.5, min: 3.0, max: 12.0 },
-              { key: 'irKneeA', label: '制动拐点 Ir0', value: settings.irKneeA, unit: 'A', step: 0.2, min: 0.4, max: 3.0 },
-              { key: 'slopeK1', label: '制动斜率 K1', value: settings.slopeK1, unit: '', step: 0.05, min: 0.2, max: 0.8 },
-              { key: 'harmonic2BlockPct', label: '二次谐波制动比', value: settings.harmonic2BlockPct, unit: '%', step: 1, min: 10, max: 25 },
-              { key: 'overcurrentA', label: '高压侧过流定值', value: settings.overcurrentA, unit: 'A', step: 0.5, min: 1.5, max: 10.0 },
-            ]}
-            reports={reports}
-            onChangeSetting={(k, v) => setSettings((prev) => ({ ...prev, [k]: v }))}
-            onResetSignal={() => {
-              stopRamp();
-              setLatchedTrip(false);
-              setOutputOn(false);
-              setInput((prev) => ({ ...prev, heavyGasInput: false }));
-            }}
-          />
+      {/* 移动端视图快捷切换栏（桌面大屏自动隐藏，避免手机端反复长距离上下滚动） */}
+      <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-300 bg-white p-1 text-[11px] font-semibold shadow-xs xl:hidden">
+        {(
+          [
+            { id: 'all', label: '全部视图' },
+            { id: 'tester', label: '测试与曲线' },
+            { id: 'panel', label: '保护装置' },
+            { id: 'logic', label: '逻辑与记录' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMobileSection(tab.id)}
+            className={`rounded-md py-1.5 text-center transition-colors ${
+              mobileSection === tab.id
+                ? 'bg-[#144c7e] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-          <HardStrapBoard
-            title="RCS-978 差动/非电量及各侧出口硬压板"
-            straps={strapItems}
-            onToggle={(id) => setStraps((prev) => ({ ...prev, [id]: !prev[id as keyof RCS978Straps] }))}
-          />
+      <div className="grid grid-cols-1 gap-3 sm:gap-3.5 xl:grid-cols-12">
+        {/* 左侧：保护装置面板 + 压板 + 门电路级逻辑框图 */}
+        <div className={`xl:col-span-6 flex flex-col gap-3 sm:gap-3.5 ${!showPanel && !showLogic ? 'hidden xl:flex' : ''}`}>
+          <div className={!showPanel ? 'hidden xl:block' : ''}>
+            <MicroProtectPanel
+              modelName={standalone ? '微机保护' : 'RCS-978H'}
+              subtitle="变压器成套微机保护装置（差动 + 后备 + 非电量）"
+              badgeText={standalone ? 'DIGITAL RELAY' : 'NARI-STYLE SIM'}
+              leds={[
+                { id: 'run', label: '运行', color: 'green', on: true },
+                { id: 'h2', label: '谐波闭锁', color: 'yellow', on: evalRes.harmonicBlocked },
+                {
+                  id: 'diff',
+                  label: '差动跳闸',
+                  color: 'red',
+                  on: latchedTrip || evalRes.diffFastAct || (evalRes.ratioDiffRawAct && !evalRes.harmonicBlocked),
+                },
+                { id: 'oc', label: '后备过流', color: 'red', on: evalRes.overcurrentAct },
+                { id: 'gas', label: '重瓦斯', color: 'red', on: evalRes.heavyGasAct },
+                { id: 'th', label: '跳高压侧', color: 'red', on: (latchedTrip || evalRes.tripOutput) && straps.lpTripHigh },
+                { id: 'tl', label: '跳低压侧', color: 'red', on: (latchedTrip || evalRes.tripOutput) && straps.lpTripLow },
+              ]}
+              statusRows={[
+                { label: 'A相 差流/制动', value: `${evalRes.phases.a.idA.toFixed(2)} / ${evalRes.phases.a.irA.toFixed(2)} A` },
+                { label: 'B相 差流/制动', value: `${evalRes.phases.b.idA.toFixed(2)} / ${evalRes.phases.b.irA.toFixed(2)} A` },
+                { label: 'C相 差流/制动', value: `${evalRes.phases.c.idA.toFixed(2)} / ${evalRes.phases.c.irA.toFixed(2)} A` },
+                { label: '二次谐波占比', value: `${effectiveInput.harmonic2Pct.toFixed(0)} %` },
+                { label: '重瓦斯开入', value: effectiveInput.heavyGasInput ? '动作' : '正常' },
+              ]}
+              settingItems={[
+                { key: 'icdMinA', label: '差动启动 Icdqd', value: settings.icdMinA, unit: 'A', step: 0.1, min: 0.2, max: 2.0 },
+                { key: 'isdA', label: '差动速断 Isd', value: settings.isdA, unit: 'A', step: 0.5, min: 3.0, max: 12.0 },
+                { key: 'irKneeA', label: '制动拐点 Ir0', value: settings.irKneeA, unit: 'A', step: 0.2, min: 0.4, max: 3.0 },
+                { key: 'slopeK1', label: '制动斜率 K1', value: settings.slopeK1, unit: '', step: 0.05, min: 0.2, max: 0.8 },
+                { key: 'harmonic2BlockPct', label: '二次谐波制动比', value: settings.harmonic2BlockPct, unit: '%', step: 1, min: 10, max: 25 },
+                { key: 'overcurrentA', label: '高压侧过流定值', value: settings.overcurrentA, unit: 'A', step: 0.5, min: 1.5, max: 10.0 },
+              ]}
+              reports={reports}
+              onChangeSetting={(k, v) => setSettings((prev) => ({ ...prev, [k]: v }))}
+              onResetSignal={handleResetSignal}
+            />
+          </div>
 
-          <LogicDiagramView
-            title="RCS-978 变压器差动保护门电路逻辑框图"
-            nodes={evalRes.logicNodes}
-            mode="rcs978"
-            rcs978Context={{ evalRes, settings, straps }}
-          />
+          <div className={!showPanel ? 'hidden xl:block' : ''}>
+            <HardStrapBoard
+              title={standalone ? '变压器差动/非电量及各侧出口硬压板' : 'RCS-978 差动/非电量及各侧出口硬压板'}
+              straps={strapItems}
+              onToggle={(id) => setStraps((prev) => ({ ...prev, [id]: !prev[id as keyof RCS978Straps] }))}
+            />
+          </div>
+
+          <div className={!showLogic ? 'hidden xl:block' : ''}>
+            <LogicDiagramView
+              title={standalone ? '变压器差动保护门电路逻辑框图' : 'RCS-978 变压器差动保护门电路逻辑框图'}
+              nodes={evalRes.logicNodes}
+              mode="rcs978"
+              rcs978Context={{ evalRes, settings, straps }}
+            />
+          </div>
         </div>
 
         {/* 右侧：AD461 测试仪（3 子模式） + Id-Ir 比率制动曲线 + 检验表 */}
-        <div className="xl:col-span-6 flex flex-col gap-3.5">
-          <div className="rounded-lg border-2 border-teal-700 bg-gradient-to-b from-teal-700 via-teal-800 to-teal-900 p-3 shadow-md text-white">
+        <div className={`xl:col-span-6 flex flex-col gap-3 sm:gap-3.5 ${!showTester && !showLogic ? 'hidden xl:flex' : ''}`}>
+          <div className={`${!showTester ? 'hidden xl:block' : ''} rounded-lg border-2 border-teal-700 bg-gradient-to-b from-teal-700 via-teal-800 to-teal-900 p-2.5 sm:p-3 shadow-md text-white`}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="rounded bg-teal-950/70 px-2 py-0.5 font-mono-num font-bold text-teal-200">
@@ -396,12 +453,12 @@ export const RCS978CheckLab: React.FC = () => {
               {/* Tab 1: 手动差动 */}
               {testerTab === 'manual' && (
                 <>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
                     {[
                       { id: 'through', label: '正常穿越负荷' },
                       { id: 'external', label: '区外大电流穿越' },
                       { id: 'internal', label: '区内故障 (差动动作)' },
-                      { id: 'inrush', label: '励磁涌流 (22%二次谐波)' },
+                      { id: 'inrush', label: '励磁涌流 (22%谐波)' },
                       { id: 'fast', label: '差动速断' },
                       { id: 'gas', label: '模拟重瓦斯' },
                     ].map((b) => (
@@ -409,7 +466,7 @@ export const RCS978CheckLab: React.FC = () => {
                         key={b.id}
                         type="button"
                         onClick={() => applyPreset(b.id as Parameters<typeof applyPreset>[0])}
-                        className="rounded border border-teal-300 bg-teal-50 px-2 py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100"
+                        className="rounded border border-teal-300 bg-teal-50 px-2 py-1.5 sm:py-1 text-[11px] font-semibold text-teal-900 hover:bg-teal-100 active:scale-95"
                       >
                         {b.label}
                       </button>
@@ -537,7 +594,7 @@ export const RCS978CheckLab: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 font-mono-num text-[11px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono-num text-[11px]">
                     <label className="rounded border border-slate-200 bg-white p-2">
                       <span className="block font-sans text-slate-500">固定制动 Ir (A)</span>
                       <input
@@ -595,7 +652,9 @@ export const RCS978CheckLab: React.FC = () => {
                     <rect x={14} y={14} width={154} height={158} rx={6} fill="#f0fdfa" stroke="#0f766e" strokeWidth={1.8} />
                     <text x={91} y={32} textAnchor="middle" fontSize={11} fontWeight={800} fill="#115e59">AD461 六相测试仪</text>
                     <rect x={352} y={14} width={154} height={158} rx={6} fill="#f8fafc" stroke="#334155" strokeWidth={1.8} />
-                    <text x={429} y={32} textAnchor="middle" fontSize={11} fontWeight={800} fill="#1e293b">RCS-978 装置背板</text>
+                    <text x={429} y={32} textAnchor="middle" fontSize={11} fontWeight={800} fill="#1e293b">
+                      {standalone ? '变压器保护装置背板' : 'RCS-978 装置背板'}
+                    </text>
 
                     {[
                       { y: 54, l: '第1组 Ia1/Ib1/Ic1', r: 'X1:1~6 (高压侧 TA)', c: '#dc2626', desc: '模拟主变高压侧电流' },
@@ -622,16 +681,18 @@ export const RCS978CheckLab: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-            <DiffRestraintChart
-              settings={settings}
-              workIrA={evalRes.correspondingIrA}
-              workIdA={evalRes.maxIdA}
-              harmonicBlocked={evalRes.harmonicBlocked}
-              tripOutput={evalRes.tripOutput}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:gap-3.5 md:grid-cols-2">
+            <div className={!showTester ? 'hidden xl:block' : ''}>
+              <DiffRestraintChart
+                settings={settings}
+                workIrA={evalRes.correspondingIrA}
+                workIdA={evalRes.maxIdA}
+                harmonicBlocked={evalRes.harmonicBlocked}
+                tripOutput={evalRes.tripOutput}
+              />
+            </div>
 
-            <div className="flex flex-col rounded-md border border-slate-300 bg-white p-2.5 shadow-xs text-xs">
+            <div className={`${!showLogic ? 'hidden xl:flex' : 'flex'} flex-col rounded-md border border-slate-300 bg-white p-2.5 shadow-xs text-xs`}>
               <div className="mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1 font-bold text-slate-800">
                   <ClipboardCheck className="h-3.5 w-3.5 text-sky-700" />

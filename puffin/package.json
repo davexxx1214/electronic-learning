@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev:transformer": "vite --config vite.transformer.config.ts --host 127.0.0.1 --port 5174",
     "build": "tsc -b && vite build",
+    "build:transformer": "tsc -b && vite build --config vite.transformer.config.ts",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "test:watch": "vitest"

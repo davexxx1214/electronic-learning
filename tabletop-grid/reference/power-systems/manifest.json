@@ -1,0 +1,633 @@
+{
+  "source": "https://pinpuzhiwai.com/labs/power-systems/",
+  "captured_at": "2026-12-11T13:18:57.517126+00:00",
+  "entry_sha256": "816336b6be914c2eee8dfdd711f0452f04bd4d5438730cdf05b1a13edcd0ddb3",
+  "files": [
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
+      "path": "assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
+      "bytes": 28076,
+      "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_AMS-Regular-DMm9YOAa.woff",
+      "path": "assets/KaTeX_AMS-Regular-DMm9YOAa.woff",
+      "bytes": 33516,
+      "sha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_AMS-Regular-DRggAlZN.ttf",
+      "path": "assets/KaTeX_AMS-Regular-DRggAlZN.ttf",
+      "bytes": 63632,
+      "sha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf",
+      "path": "assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf",
+      "bytes": 12368,
+      "sha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff",
+      "path": "assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff",
+      "bytes": 7716,
+      "sha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2",
+      "path": "assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2",
+      "bytes": 6912,
+      "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff",
+      "path": "assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff",
+      "bytes": 7656,
+      "sha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2",
+      "path": "assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2",
+      "bytes": 6908,
+      "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf",
+      "path": "assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf",
+      "bytes": 12344,
+      "sha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf",
+      "path": "assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf",
+      "bytes": 19584,
+      "sha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff",
+      "path": "assets/KaTeX_Fraktur-Bold-BsDP51OF.woff",
+      "bytes": 13296,
+      "sha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2",
+      "path": "assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2",
+      "bytes": 11348,
+      "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Regular-CB_wures.ttf",
+      "path": "assets/KaTeX_Fraktur-Regular-CB_wures.ttf",
+      "bytes": 19572,
+      "sha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2",
+      "path": "assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2",
+      "bytes": 11316,
+      "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff",
+      "path": "assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff",
+      "bytes": 13208,
+      "sha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Bold-Cx986IdX.woff2",
+      "path": "assets/KaTeX_Main-Bold-Cx986IdX.woff2",
+      "bytes": 25324,
+      "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Bold-Jm3AIy58.woff",
+      "path": "assets/KaTeX_Main-Bold-Jm3AIy58.woff",
+      "bytes": 29912,
+      "sha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Bold-waoOVXN0.ttf",
+      "path": "assets/KaTeX_Main-Bold-waoOVXN0.ttf",
+      "bytes": 51336,
+      "sha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2",
+      "path": "assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2",
+      "bytes": 16780,
+      "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf",
+      "path": "assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf",
+      "bytes": 32968,
+      "sha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff",
+      "path": "assets/KaTeX_Main-BoldItalic-SpSLRI95.woff",
+      "bytes": 19412,
+      "sha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Italic-3WenGoN9.ttf",
+      "path": "assets/KaTeX_Main-Italic-3WenGoN9.ttf",
+      "bytes": 33580,
+      "sha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Italic-BMLOBm91.woff",
+      "path": "assets/KaTeX_Main-Italic-BMLOBm91.woff",
+      "bytes": 19676,
+      "sha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2",
+      "path": "assets/KaTeX_Main-Italic-NWA7e6Wa.woff2",
+      "bytes": 16988,
+      "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Regular-B22Nviop.woff2",
+      "path": "assets/KaTeX_Main-Regular-B22Nviop.woff2",
+      "bytes": 26272,
+      "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Regular-Dr94JaBh.woff",
+      "path": "assets/KaTeX_Main-Regular-Dr94JaBh.woff",
+      "bytes": 30772,
+      "sha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Main-Regular-ypZvNtVU.ttf",
+      "path": "assets/KaTeX_Main-Regular-ypZvNtVU.ttf",
+      "bytes": 53580,
+      "sha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf",
+      "path": "assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf",
+      "bytes": 31196,
+      "sha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2",
+      "path": "assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2",
+      "bytes": 16400,
+      "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff",
+      "path": "assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff",
+      "bytes": 18668,
+      "sha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-Italic-DA0__PXp.woff",
+      "path": "assets/KaTeX_Math-Italic-DA0__PXp.woff",
+      "bytes": 18748,
+      "sha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-Italic-flOr_0UB.ttf",
+      "path": "assets/KaTeX_Math-Italic-flOr_0UB.ttf",
+      "bytes": 31308,
+      "sha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Math-Italic-t53AETM-.woff2",
+      "path": "assets/KaTeX_Math-Italic-t53AETM-.woff2",
+      "bytes": 16440,
+      "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf",
+      "path": "assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf",
+      "bytes": 24504,
+      "sha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2",
+      "path": "assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2",
+      "bytes": 12216,
+      "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff",
+      "path": "assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff",
+      "bytes": 14408,
+      "sha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2",
+      "path": "assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2",
+      "bytes": 12028,
+      "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff",
+      "path": "assets/KaTeX_SansSerif-Italic-DN2j7dab.woff",
+      "bytes": 14112,
+      "sha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf",
+      "path": "assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf",
+      "bytes": 22364,
+      "sha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf",
+      "path": "assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf",
+      "bytes": 19436,
+      "sha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff",
+      "path": "assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff",
+      "bytes": 12316,
+      "sha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2",
+      "path": "assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2",
+      "bytes": 10344,
+      "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Script-Regular-C5JkGWo-.ttf",
+      "path": "assets/KaTeX_Script-Regular-C5JkGWo-.ttf",
+      "bytes": 16648,
+      "sha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Script-Regular-D3wIWfF6.woff2",
+      "path": "assets/KaTeX_Script-Regular-D3wIWfF6.woff2",
+      "bytes": 9644,
+      "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Script-Regular-D5yQViql.woff",
+      "path": "assets/KaTeX_Script-Regular-D5yQViql.woff",
+      "bytes": 10588,
+      "sha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size1-Regular-C195tn64.woff",
+      "path": "assets/KaTeX_Size1-Regular-C195tn64.woff",
+      "bytes": 6496,
+      "sha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf",
+      "path": "assets/KaTeX_Size1-Regular-Dbsnue_I.ttf",
+      "bytes": 12228,
+      "sha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2",
+      "path": "assets/KaTeX_Size1-Regular-mCD8mA8B.woff2",
+      "bytes": 5468,
+      "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf",
+      "path": "assets/KaTeX_Size2-Regular-B7gKUWhC.ttf",
+      "bytes": 11508,
+      "sha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2",
+      "path": "assets/KaTeX_Size2-Regular-Dy4dx90m.woff2",
+      "bytes": 5208,
+      "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size2-Regular-oD1tc_U0.woff",
+      "path": "assets/KaTeX_Size2-Regular-oD1tc_U0.woff",
+      "bytes": 6188,
+      "sha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size3-Regular-CTq5MqoE.woff",
+      "path": "assets/KaTeX_Size3-Regular-CTq5MqoE.woff",
+      "bytes": 4420,
+      "sha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf",
+      "path": "assets/KaTeX_Size3-Regular-DgpXs0kz.ttf",
+      "bytes": 7588,
+      "sha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size3-Regular-gV2CO0n9.woff2",
+      "path": "assets/KaTeX_Size3-Regular-gV2CO0n9.woff2",
+      "bytes": 3624,
+      "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size4-Regular-BF-4gkZK.woff",
+      "path": "assets/KaTeX_Size4-Regular-BF-4gkZK.woff",
+      "bytes": 5980,
+      "sha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size4-Regular-DWFBv043.ttf",
+      "path": "assets/KaTeX_Size4-Regular-DWFBv043.ttf",
+      "bytes": 10364,
+      "sha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2",
+      "path": "assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2",
+      "bytes": 4928,
+      "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff",
+      "path": "assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff",
+      "bytes": 16028,
+      "sha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2",
+      "path": "assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2",
+      "bytes": 13568,
+      "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf",
+      "path": "assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf",
+      "bytes": 27556,
+      "sha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/balance-BVkYKMGq.js",
+      "path": "assets/balance-BVkYKMGq.js",
+      "bytes": 31563,
+      "sha256": "f950487041b4069bb8831d6b6b2fbd5ce00075eecf79349ff9d18287864c4bbc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/complex-D4eJcL2x.js",
+      "path": "assets/complex-D4eJcL2x.js",
+      "bytes": 961,
+      "sha256": "5992368da1ea0ad3f9971ab1cf840e86308b0f711f5196b234e9801f6badec7d"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/dom-DLcxRXhe.js",
+      "path": "assets/dom-DLcxRXhe.js",
+      "bytes": 2722,
+      "sha256": "e05b1041fa711e57fdb4c98951448b9dd70e337c59a88cb5c06250e01a30ef6d"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/drop-Ds5cc00_.js",
+      "path": "assets/drop-Ds5cc00_.js",
+      "bytes": 20590,
+      "sha256": "0d6c2276b35cb79d99d06fe809f861aaeac846799de47916fe40be48d5a3952d"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/eac-Bqpq3BcP.js",
+      "path": "assets/eac-Bqpq3BcP.js",
+      "bytes": 26398,
+      "sha256": "a5876936b1500d4d10000f77aef407b0687e18ac371055349092cc6317f8dd5a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/ed-DguP0QYU.js",
+      "path": "assets/ed-DguP0QYU.js",
+      "bytes": 31349,
+      "sha256": "13e5afd5a4523fbe0a7afc5333246cf8396ba9c839955b0e2badd75bc5ce8167"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/extras-81Qw8KTF.js",
+      "path": "assets/extras-81Qw8KTF.js",
+      "bytes": 14005,
+      "sha256": "1b9f16118595ba6538511d409afc00adebadc1099671e7fcfe75df514b35d194"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/feedback-CT-YoXxD.js",
+      "path": "assets/feedback-CT-YoXxD.js",
+      "bytes": 3197,
+      "sha256": "01f99ca7fc7833041b20adefaa5d4e141e6eeeee42f14c57d2375fbe8785539e"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/freq-C7FJDqWR.js",
+      "path": "assets/freq-C7FJDqWR.js",
+      "bytes": 36493,
+      "sha256": "daed755773e14879d7635b8d22fa1bc0cada10888f908ab83e52065f21131823"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/frequency-iyU6QKwn.js",
+      "path": "assets/frequency-iyU6QKwn.js",
+      "bytes": 3054,
+      "sha256": "d2a51c1ff70f61e66a7c71b6bdd5eb7813f61ad94380308a547777ae0da8ab97"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/instruments-CtTYBAR1.js",
+      "path": "assets/instruments-CtTYBAR1.js",
+      "bytes": 259010,
+      "sha256": "ec2a5328492b978b8a60af9d3f272d5322b31a08bb1bf819d6a127fd6ecc83a9"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/katex-BYLiqMcl.js",
+      "path": "assets/katex-BYLiqMcl.js",
+      "bytes": 259382,
+      "sha256": "f3da8e4830f23f7ca8e234e7b7a4b3434a4be3d2d4e3a84837621827bc3f2ebc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/katex-DAboHUdD.css",
+      "path": "assets/katex-DAboHUdD.css",
+      "bytes": 24629,
+      "sha256": "5caa0a37819c2469ce5848a1ac3a358dee184ef2314be42cdfc5b0254e9db4d8"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/kit-BuVWuc2R.js",
+      "path": "assets/kit-BuVWuc2R.js",
+      "bytes": 8326,
+      "sha256": "68eed65ca64c8bfc491a1279b26406ff014cd3a31c10d570cb3ed4a63f4b50fc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/linalg-D1wS_VYo.js",
+      "path": "assets/linalg-D1wS_VYo.js",
+      "bytes": 1173,
+      "sha256": "b40eaada5f0f71ccbb66778596505b79cc4c789d2900bd4cf015811ee1c5f9c2"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/main-3ikhRh7T.js",
+      "path": "assets/main-3ikhRh7T.js",
+      "bytes": 483582,
+      "sha256": "1b9c0a141df193fba466d5f9ac478ec2286d7a6ed5dabd263b93c879f8811dd8"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/main-BM_CNKqZ.css",
+      "path": "assets/main-BM_CNKqZ.css",
+      "bytes": 52677,
+      "sha256": "7ecb10e5be946b24c28adde2d50a4d6ab79e94030282bb866b0195dc3a44a360"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-400-greek-BgI1pSNZ.woff2",
+      "path": "assets/mono-400-greek-BgI1pSNZ.woff2",
+      "bytes": 2156,
+      "sha256": "644f02643c9be8d4281bbb51d029c2b5dc38921defa214e3d6273a36fdd4ed8b"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-400-latin-VzJdt2vE.woff2",
+      "path": "assets/mono-400-latin-VzJdt2vE.woff2",
+      "bytes": 16560,
+      "sha256": "d325fb46b3952b576c65a3125c28e9dd1ed50242e3fa3a7ed48e5724c58de724"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-400-latin-ext-0u77Af6U.woff2",
+      "path": "assets/mono-400-latin-ext-0u77Af6U.woff2",
+      "bytes": 680,
+      "sha256": "d4053ffd785b32bbeceb53677f1d36e385951ee1382c5a07f011040050802182"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-600-greek-DgsEfKK7.woff2",
+      "path": "assets/mono-600-greek-DgsEfKK7.woff2",
+      "bytes": 2164,
+      "sha256": "6de1364ca2028c4cfe60e614a89f17f32eafd655568c2f44aac715e5a36cb211"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-600-latin-Cl00fWVM.woff2",
+      "path": "assets/mono-600-latin-Cl00fWVM.woff2",
+      "bytes": 17364,
+      "sha256": "68295184bc58a0bb75e614c5d54540467fdbf591db332004164d673e5b235020"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/mono-600-latin-ext-NSjUc4k-.woff2",
+      "path": "assets/mono-600-latin-ext-NSjUc4k-.woff2",
+      "bytes": 636,
+      "sha256": "b87aa505f0aca8cd914f4276e930981497dc42d8450ab0671e94892d589c5c33"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/n1-BTsjMQdz.js",
+      "path": "assets/n1-BTsjMQdz.js",
+      "bytes": 26456,
+      "sha256": "bdb463653a70b9cfa2cd7a7260a46f073fd6e771f64bbf3471747fe21d690eb8"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/nr-C--4n8JL.js",
+      "path": "assets/nr-C--4n8JL.js",
+      "bytes": 37043,
+      "sha256": "a6c7304aff23229f4a0d0e35c65383523abd5ba104389ed79edbdc7beca404fc"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/pf-D-nzYoTR.js",
+      "path": "assets/pf-D-nzYoTR.js",
+      "bytes": 24417,
+      "sha256": "e7012d986af3a38896b926066fd6a4954ad5eb4bff13dec6e19358fc91172632"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/pu-Cheg3AiX.js",
+      "path": "assets/pu-Cheg3AiX.js",
+      "bytes": 22233,
+      "sha256": "aaaa12bda059ddb177083624c01fb85ef1e30dc066cb1f45e14c380c4e836588"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/pv-CUPC-hTo.js",
+      "path": "assets/pv-CUPC-hTo.js",
+      "bytes": 39439,
+      "sha256": "4afc73a26bc88eaa89ba87b41b96de4ad50023061b7f434840adf6b881ecf10e"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-400-latin-DtE78Zh7.woff2",
+      "path": "assets/sans-400-latin-DtE78Zh7.woff2",
+      "bytes": 8564,
+      "sha256": "d1d109d56d2c4b58edc61897d8a8ba55f111d4e3a40f600fb6f8fb610925cd19"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-400-sc-X7I4dNBC.woff2",
+      "path": "assets/sans-400-sc-X7I4dNBC.woff2",
+      "bytes": 136112,
+      "sha256": "c9bb31911721ad40c0050d9117e93df3ce49cf29c09dc1e03d167759cb49f453"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-400-sym-CC_12tC-.woff2",
+      "path": "assets/sans-400-sym-CC_12tC-.woff2",
+      "bytes": 7268,
+      "sha256": "6b576dae55b1d2c4108db149ba7600fc4a4a90ae977a7f7f76226794f60c862a"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-600-latin-CiVKqIgX.woff2",
+      "path": "assets/sans-600-latin-CiVKqIgX.woff2",
+      "bytes": 8592,
+      "sha256": "9b60b577b1800dd76e5ac54c6f29952adce8fb518df1640e1c2afba67fcbf117"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-600-sc-C9zEBpB3.woff2",
+      "path": "assets/sans-600-sc-C9zEBpB3.woff2",
+      "bytes": 138516,
+      "sha256": "d1af26e26cf794af1dfde65efbb45c7ab908fcf98d71c77c3aa8a666ff4ac469"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sans-600-sym-BRZyaO4s.woff2",
+      "path": "assets/sans-600-sym-BRZyaO4s.woff2",
+      "bytes": 7416,
+      "sha256": "f318eee2c5e045b9efacc7db1795304e2655e9cb8f6cf19f343c78062dc4f614"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/sc-Droyqe0e.js",
+      "path": "assets/sc-Droyqe0e.js",
+      "bytes": 44467,
+      "sha256": "aa930e997f4b91ea91580521844f0bdc704608f97625351f193defd34a05deba"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/seq-Qt5EH7sk.js",
+      "path": "assets/seq-Qt5EH7sk.js",
+      "bytes": 52907,
+      "sha256": "cc1840bd52113501bfb28ee12bebeef23899261404e10d58cf19da51eeeff5d1"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/serif-600-latin-BeXsIQRY.woff2",
+      "path": "assets/serif-600-latin-BeXsIQRY.woff2",
+      "bytes": 12108,
+      "sha256": "2cb6bd3e3da4407a5204d61c682d9779524751252568d186c3087a5eec59fdff"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/serif-600-sc-BSLV2Y1w.woff2",
+      "path": "assets/serif-600-sc-BSLV2Y1w.woff2",
+      "bytes": 176092,
+      "sha256": "1902e0755541ecbb621e7e484db40cfca6c1728418936a8e91ffcf652f712048"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/serif-600-sym-rcjdPMt8.woff2",
+      "path": "assets/serif-600-sym-rcjdPMt8.woff2",
+      "bytes": 8212,
+      "sha256": "d877206e2191fd7da476beb1c433502e3e5772218bb77f89cbae38674cef9e97"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/towers-dYfHAevu.js",
+      "path": "assets/towers-dYfHAevu.js",
+      "bytes": 3326,
+      "sha256": "436f3cea7030970676084933bb1fd7a01dab62c64cba25e51120b90e25199798"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/uhv-D06y-4SQ.js",
+      "path": "assets/uhv-D06y-4SQ.js",
+      "bytes": 30516,
+      "sha256": "ce7d8b8920fc5a086691384ad4f2d85ecae4c9c552c6f6774cc35c773a2e02b8"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/ybus-CK5aTVKu.js",
+      "path": "assets/ybus-CK5aTVKu.js",
+      "bytes": 20600,
+      "sha256": "da1bf8257a318aceb4edd2eff2567776ac4341011274def69589f610dcb0b9ea"
+    },
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/assets/ybus-CnOyqS1O.js",
+      "path": "assets/ybus-CnOyqS1O.js",
+      "bytes": 984,
+      "sha256": "7509b106edc952cfd009519c47fbce85b99e7d1f73a301cfcb20d84407ac2c7c"
+    }
+  ],
+  "documents": [
+    {
+      "source": "https://pinpuzhiwai.com/labs/power-systems/licenses/LICENSES.txt",
+      "public_path": "licenses/LICENSES.txt",
+      "bytes": 16353,
+      "sha256": "7c15be2008bc017c5772cf3092b11974d13d99cfbb7f9b6b0d256ea8d25b1e4e"
+    }
+  ]
+}

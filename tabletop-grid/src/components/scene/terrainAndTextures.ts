@@ -132,9 +132,10 @@ export function createDetailedTerrainDiorama(): THREE.Group {
 
   // 地貌调色盘（低饱和深沉建筑模型质感，强化山体岩壁立体对比）
   const cBed = new THREE.Color(0x4a5d52);
-  const cBank = new THREE.Color(0x968762);
-  const cGrassWarm = new THREE.Color(0x6b8246);
-  const cGrassDeep = new THREE.Color(0x476136);
+  const cBank = new THREE.Color(0xb09869);
+  const cWetBank = new THREE.Color(0x756348);
+  const cGrassWarm = new THREE.Color(0x687d46);
+  const cGrassDeep = new THREE.Color(0x485c34);
   const cSlope = new THREE.Color(0x4c5844);
   const cRock = new THREE.Color(0x5e6258);
   const cSnowPeak = new THREE.Color(0x787b72);
@@ -159,15 +160,20 @@ export function createDetailedTerrainDiorama(): THREE.Group {
 
     if (y < WATER_LEVEL + 0.02) {
       cTmp.copy(cBed);
-    } else if (y < WATER_LEVEL + 0.14) {
-      cTmp.copy(cBank).lerp(cGrassWarm, (y - WATER_LEVEL) / 0.14);
     } else if (y > 2.35) {
       cTmp.copy(cRock).lerp(cSnowPeak, Math.min(1, (y - 2.35) / 1.4));
     } else if (y > 1.15 || slope > 0.18) {
       const k = Math.min(1, Math.max((y - 0.95) / 1.4, slope * 2.2));
       cTmp.copy(cGrassDeep).lerp(cSlope, k * 0.75).lerp(cRock, Math.max(0, k - 0.5) * 0.8);
     } else {
-      cTmp.copy(cGrassWarm).lerp(cGrassDeep, nVal * 0.65);
+      cTmp.copy(cGrassWarm).lerp(cGrassDeep, THREE.MathUtils.smoothstep(nVal, 0.25, 0.72) * 0.82);
+    }
+
+    const riverDistance = Math.abs(x - riverCenterX(z));
+    const lowBank = 1 - THREE.MathUtils.smoothstep(y + (nVal - 0.5) * 0.06, WATER_LEVEL + 0.08, WATER_LEVEL + 0.22);
+    if (z > -1.7 && riverDistance < riverHalfWidth(z) * 2.15 && y >= WATER_LEVEL) {
+      cTmp.lerp(cBank, lowBank * 0.96);
+      cTmp.lerp(cWetBank, 0.78 * (1 - THREE.MathUtils.smoothstep(y, WATER_LEVEL, WATER_LEVEL + 0.064)));
     }
 
     // 农田地块微混合（4 块柔和麦田，平衡东南角视觉层次）
@@ -190,16 +196,37 @@ export function createDetailedTerrainDiorama(): THREE.Group {
   topGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const microBump = createMicroGrainTexture();
-  const topMesh = new THREE.Mesh(
-    topGeo,
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.9,
-      metalness: 0.02,
-      bumpMap: microBump,
-      bumpScale: 0.035,
-    })
-  );
+  const groundMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.94,
+    bumpMap: microBump,
+    bumpScale: 0.018,
+  });
+  groundMaterial.onBeforeCompile = (shader) => {
+    shader.vertexShader = `varying vec2 vGround;\n${shader.vertexShader}`.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;',
+    );
+    shader.fragmentShader = /* glsl */ `
+      varying vec2 vGround;
+      float groundHash(vec2 cell) {
+        return fract(sin(dot(cell, vec2(27.173, 73.719))) * 17451.12);
+      }
+      float groundVariation(vec2 point) {
+        vec2 tile = floor(point);
+        vec2 t = smoothstep(vec2(0.0), vec2(1.0), fract(point));
+        return mix(mix(groundHash(tile), groundHash(tile + vec2(1.0, 0.0)), t.x),
+          mix(groundHash(tile + vec2(0.0, 1.0)), groundHash(tile + vec2(1.0)), t.x), t.y);
+      }
+      ${shader.fragmentShader}`.replace('#include <color_fragment>', /* glsl */ `
+        #include <color_fragment>
+        float grain = groundVariation(vGround * 32.0) - 0.5;
+        float pixel = max(fwidth(vGround.x), fwidth(vGround.y));
+        grain *= 1.0 - smoothstep(0.012, 0.031, pixel);
+        float tuft = groundVariation(vGround * 7.0) - 0.5;
+        diffuseColor.rgb *= 1.0 + 0.18 * grain + 0.16 * tuft;
+      `);
+  };
+  const topMesh = new THREE.Mesh(topGeo, groundMaterial);
   topMesh.receiveShadow = true;
   topMesh.castShadow = true;
   group.add(topMesh);
@@ -268,10 +295,10 @@ export function createDetailedTerrainDiorama(): THREE.Group {
   const waterPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(BOARD_W - 0.08, BOARD_D - 0.08),
     new THREE.MeshPhysicalMaterial({
-      color: 0x236f8f,
-      roughness: 0.14,
-      metalness: 0.12,
-      transmission: 0.22,
+      color: 0x39788c,
+      roughness: 0.24,
+      metalness: 0.07,
+      transmission: 0.14,
       reflectivity: 0.85,
       clearcoat: 0.9,
       clearcoatRoughness: 0.15,
@@ -298,7 +325,7 @@ function createMicroGrainTexture(): THREE.CanvasTexture {
   const ctx = c.getContext('2d')!;
   const img = ctx.createImageData(256, 256);
   for (let i = 0; i < img.data.length; i += 4) {
-    const v = 110 + Math.floor(Math.random() * 45);
+    const v = 110 + Math.floor(hash2((i / 4) % 256, Math.floor(i / 1024)) * 45);
     img.data[i] = v;
     img.data[i + 1] = v;
     img.data[i + 2] = v;
@@ -310,6 +337,28 @@ function createMicroGrainTexture(): THREE.CanvasTexture {
   t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(8, 5);
   return t;
+}
+
+/** Scattered aggregate for concrete equipment yards. */
+export function createGravelTexture(): THREE.DataTexture {
+  const size = 128;
+  const bytes = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const stone = hash2(Math.floor(x / 2), Math.floor(y / 2));
+      const dust = hash2(x + 19, y + 37);
+      const v = 157 + stone * 55 + dust * 34;
+      const i = (x + size * y) * 4;
+      bytes.set([v, v - 4, v - 10, 255], i);
+    }
+  }
+  const texture = new THREE.DataTexture(bytes, size, size);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /** 多层地质剖面木质切面纹理（对齐沙盘侧壁多层深浅土层质感） */

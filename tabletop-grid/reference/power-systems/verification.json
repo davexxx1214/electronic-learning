@@ -1,0 +1,389 @@
+{
+  "source": "https://pinpuzhiwai.com/labs/power-systems/",
+  "observed_date": "2026-12-11",
+  "method": "Public shipped frontend vendoring, checked with REA controlled browser scenarios",
+  "tierComparison": [
+    {
+      "step": "balance-selected-1",
+      "goalMatches": true,
+      "goal": "值一整天的班：负荷随时间起落，用功率给定跟住它，全天 80 % 以上的时间频率不出 50 ± 0.2 Hz。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "balance-selected-2",
+      "goalMatches": true,
+      "goal": "拿起透镜，沙盘就变成单线图。按图板上圈出的符号，在沙盘上点出对应的设备，连续答对 6 个。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "balance-selected-0",
+      "goalMatches": true,
+      "goal": "从电厂到四个街区逐级合闸送电，并让频率稳在 50 ± 0.2 Hz。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "pf-selected-1",
+      "goalMatches": true,
+      "goal": "同样达到 0.95，只用最少的电容器容量。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pf-selected-2",
+      "goalMatches": true,
+      "goal": "夜班的有功只有白班的四成。安排好「固定」和「随负荷投切」两组电容器，让昼夜都在 0.95 以上，而且不向电网倒送无功。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pf-selected-0",
+      "goalMatches": true,
+      "goal": "投入电容器组，把工厂的功率因数提高到 0.95 以上。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pu-selected-1",
+      "goalMatches": true,
+      "goal": "换上实际的变压器：T1 是 10.5/121 kV，T2 是 110/6.6 kV。再把台面调平。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pu-selected-2",
+      "goalMatches": true,
+      "goal": "电缆末端三相短路。先预测发电机侧和短路点两只电流表的读数（误差 3 % 以内），再合闸试验。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pu-selected-0",
+      "goalMatches": true,
+      "goal": "把三块台面调平：两台变压器都「消失」，整条链路化成一个串联电路。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "ybus-selected-1",
+      "goalMatches": true,
+      "goal": "调度要操作一台设备。操作之前，先在账本上点出会变的格子，再执行。连续说对 3 次。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "ybus-selected-2",
+      "goalMatches": true,
+      "goal": "只给你一张矩阵。把电网恢复成它描述的样子：哪些线路在运行，哪座变电站投了电容器。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "ybus-selected-0",
+      "goalMatches": true,
+      "goal": "账本上圈出了应该有数的格子。让该投运的线路投运，把圈出的格子都填上，别的格子保持为零。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "drop-selected-1",
+      "goalMatches": true,
+      "goal": "电压合格之外，把线路损耗降到目标值以下。你有 3 组电容器。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "drop-selected-2",
+      "goalMatches": true,
+      "goal": "晚高峰，负荷是白天的 1.7 倍。让四个节点的电压都合格。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "drop-selected-0",
+      "goalMatches": true,
+      "goal": "让首端和三个村子的电压都回到额定值的 ±5 % 以内（绿色的一段）。能拉的有两样：主变旁的滑块是分接头，村口的滑块是电容器。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "nr-selected-1",
+      "goalMatches": true,
+      "goal": "给三个站选对节点类型，让牛顿法解出潮流。傍晚负荷上涨后，再解一次。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "nr-selected-2",
+      "goalMatches": true,
+      "goal": "负荷涨到 360 MW，牛顿法不收敛了。找出原因，让潮流重新有解，并把负荷站电压拉回 0.95 以上。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "nr-selected-0",
+      "goalMatches": true,
+      "goal": "你来当求解器：拖动 ①、② 两枚铜钮，让带绿色标记的三只表（水电站有功、负荷站有功和无功）都对上给定值，误差 8 MW（Mvar）以内。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "n1-selected-1",
+      "goalMatches": true,
+      "goal": "同一张网，预算只有 4000 万元。只加一条线，让每一种断线都不过载。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "n1-selected-2",
+      "goalMatches": true,
+      "goal": "枯水期水电少发，火电厂扩建，城镇用电增长。不许再加线：转动 ⑤–① 线上移相器的指针，让任何一条线断开后，各线都不超过 90 %。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "n1-selected-0",
+      "goalMatches": true,
+      "goal": "任意断开一条线，其余的线都不能过载——这就是 N−1。找出这张网的薄弱处，加线把它补上（预算 8000 万元）。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "uhv-selected-1",
+      "goalMatches": true,
+      "goal": "末端并入受端电网，两端电压都稳在 1000 kV。把输送功率加到 7000 MW，全线电压保持在 950 ～ 1100 kV。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "uhv-selected-2",
+      "goalMatches": true,
+      "goal": "同样 600 km、同样送 4000 MW，换成 500 kV 线路。至少要几回，才能把全线电压守在额定值的 0.95 ～ 1.10 倍之间？",
+      "exactAccessibility": true
+    },
+    {
+      "step": "uhv-selected-0",
+      "goalMatches": true,
+      "goal": "线路刚从首端充上电，末端还空着：电压一路爬升，冲出了 1100 kV 的上限。库里有 4 组并联电抗器，把全线电压压回上限以内。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "freq-selected-1",
+      "goalMatches": true,
+      "goal": "甲区并入了邻区电网。同样跳开 600 MW：频率只跌了一点，联络线上却多出 400 MW 的支援。转动同步器，在 90 秒内把频率调回 50.00 Hz、联络线功率调回计划值。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "freq-selected-2",
+      "goalMatches": true,
+      "goal": "大风夜：风电顶了 1800 MW，火电只开着 4 台，飞轮轻了一大半。还是跳开其中一台 600 MW，最低频率要守住 49.2 Hz。多开一台机组 10 万元/天，储能每组 4 万元/天：找出最省的配法。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "freq-selected-0",
+      "goalMatches": true,
+      "goal": "一台满发的 600 MW 机组突然跳闸。别让频率跌破 49.0 Hz——那是低频减载第一轮动作的地方，一动作就要切掉一批用户。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "ed-selected-1",
+      "goalMatches": true,
+      "goal": "连通阀打开了，三个水面永远相平：全网只需要一个数 λ。负荷一天三变——低谷 320 MW、上午 540 MW、晚高峰 820 MW。每个时刻都把浮标提到发电与负荷相差不超过 1 MW 的高度。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "ed-selected-2",
+      "goalMatches": true,
+      "goal": "G1 其实是 200 km 外的坑口电厂：它每多发一点，线路上就多损耗一点。负荷 600 MW。这回水面相平也不是最省的了：把多花的钱压到最低值的 0.05 % 以内。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "ed-selected-0",
+      "goalMatches": true,
+      "goal": "负荷 540 MW，三台机组平均分摊，各发 180 MW。用手泵在机组之间挪出力，把多花的燃料费用压到最低值的 1 % 以内。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "sc-selected-1",
+      "goalMatches": true,
+      "goal": "电源换成一台 72 MVA 发电机，在它的机端短路。给这条回路挑一台最便宜而又扛得住的断路器：铭牌上的开断电流和峰值耐受电流都要过关。烧坏一台就得重来。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "sc-selected-2",
+      "goalMatches": true,
+      "goal": "回到电网。变电站添了第二台主变，短路电流从 17.6 kA 涨到 30.3 kA。断路器和限流电抗器任你搭配：扛住最危险时刻的短路，总价要最低。烧坏一台就得重来。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "sc-selected-0",
+      "goalMatches": true,
+      "goal": "10 kV 母线三相短路。短路落在电压波形的哪一刻，由你定。找出最危险的那一刻：让 A 相（黄色）的游标被推过刻度上的铜标记。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "seq-selected-1",
+      "goalMatches": true,
+      "goal": "故障录波器记下过两次接地故障：① A 相接地，故障相电流 1.13 kA；② B、C 两相接地，入地电流 1.87 kA。当时两台主变的中性点接地刀闸各是合是分？摆成当时的样子，用计算台算准，再合闸重现（误差不超过 1 %）。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "seq-selected-2",
+      "goalMatches": true,
+      "goal": "T2 的中性点串进一台可调的小电抗（取整数欧）。断路器是按三相短路电流选的：任何一种故障的故障相电流都不许超过它；在这个前提下，让单相接地电流尽量大，接地保护才灵敏。定好电抗值，四种故障各试一次作证。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "seq-selected-0",
+      "goalMatches": true,
+      "goal": "先在相量屏上把 B、C 两相的电流箭头拖回圆心，看三组对称分量。然后依次为 A 相接地、B C 两相短路、B C 两相接地接好序网：让计算台算出的电流（实心）和试验场量到的（空心）重合。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "eac-selected-1",
+      "goalMatches": true,
+      "goal": "给继电保护整定切除时间，逐次试验，把极限切除时间夹在 10 ms 以内。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "eac-selected-2",
+      "goalMatches": true,
+      "goal": "断路器老化，切除要 330 ms。措施的预算是 400 万元，让机组挺过去。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "eac-selected-0",
+      "goalMatches": true,
+      "goal": "按住「短路」制造故障，松手切除。让故障至少持续 150 ms，而机组不失步。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pv-selected-1",
+      "goalMatches": true,
+      "goal": "真实的负荷会自己把功率要回来：恒温器延长通电，调压器升档。今晚高峰的需求是 108 MW。变电站有两个空间隔，可以装电容器组或 STATCOM，每台额定 20 Mvar。让小镇平安度过高峰，并且离鼻尖留出 20 % 以上的裕度。",
+      "exactAccessibility": true
+    },
+    {
+      "step": "pv-selected-2",
+      "goalMatches": true,
+      "goal": "二回线投运了，小镇的高峰涨到 140 MW。今晚有雷雨，一回线随时可能被雷击跳开。仓库里有 4 组电容器和 1 台 STATCOM，间隔 4 个。要求：小镇不失压，雷击前的电压和跳闸后重新稳住的电压都在合格范围（104.5 ～ 115.5 kV）内。布置好之后按「雷击」检验。",
+      "exactAccessibility": false
+    },
+    {
+      "step": "pv-selected-0",
+      "goalMatches": true,
+      "goal": "二回线在检修，小镇只靠一回线。拖动滑块接入用电设备，让小镇得到的功率尽可能大：把记录笔停在它到过的最右端（相差 0.5 % 以内）。",
+      "exactAccessibility": true
+    }
+  ],
+  "runs": [
+    {
+      "name": "reaDesktopEvidence",
+      "evidence_id": "ev_1d05d699f85874e06d226b6dde4e5bc5e448dbc944e326430c9132f9a4c6a61a",
+      "actions": 1,
+      "completed_steps": 2,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaOriginalAllLabs",
+      "evidence_id": "ev_fad7004ad4a346374b94bc10c5b4677fe16fcd63923ea2082699d6af5513106b",
+      "actions": 139,
+      "completed_steps": 140,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaLocalAllLabs",
+      "evidence_id": "ev_328f9830aff0cde4249e89d3f4ba66fee2cc17ae551c3f0eb51700d67112b334",
+      "actions": 139,
+      "completed_steps": 140,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaFeatures",
+      "evidence_id": "ev_9606998224cb358dd2cd5281df23752d1a00f2cf374dcac11e4c7f3110cd40ed",
+      "actions": 26,
+      "completed_steps": 27,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaMobile",
+      "evidence_id": "ev_5e205ef977ca856b799b7065fad034421575c3689783f967932fa844b381be56",
+      "actions": 1,
+      "completed_steps": 2,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaMobileLab",
+      "evidence_id": "ev_c17a9c85afc790c8eed82c6d3055e6adc13a371e12ffd3e768d473dec6ca7f2a",
+      "actions": 10,
+      "completed_steps": 11,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaProduction",
+      "evidence_id": "ev_a0c4a250430f9709a46da5b0862e8a0a51d5eb7f07bf4dcce6b6980688591a5d",
+      "actions": 139,
+      "completed_steps": 140,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    },
+    {
+      "name": "reaProductionHub",
+      "evidence_id": "ev_aaa1458e51cbd8292677e2f1b1df878db0c180aeefee027fc447e8e71eeaafdf",
+      "actions": 1,
+      "completed_steps": 2,
+      "failed_steps": 0,
+      "completeness": {
+        "status": "complete",
+        "equality_eligible": true,
+        "missing_sections": [],
+        "truncated_sections": []
+      },
+      "status": "passed",
+      "page_errors": 0,
+      "network_errors": 0
+    }
+  ]
+}

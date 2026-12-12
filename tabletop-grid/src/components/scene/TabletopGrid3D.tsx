@@ -4,9 +4,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { BusId, LineId } from '@/core/powerFlow';
 import { ExperimentId, useGridStore } from '@/store/useGridStore';
+import { GridModels, loadGridModels, PHASE_ANCHORS } from '@/components/scene/gridModels';
+import { createMiniaturePost } from '@/components/scene/miniaturePost';
 import {
   createContactShadowTexture,
   createDetailedTerrainDiorama,
+  createGravelTexture,
   createSoftSmokeTexture,
   createWalnutDeskTextures,
   getTerrainHeight,
@@ -29,7 +32,12 @@ const BUS_XZ: Record<BusId, [number, number]> = {
   B5: [7.9, -1.45],  // 右侧：东郊新城变电站
 };
 
-/** 按 14 个子实验设定的温和聚焦观察目标（仅平滑引导 target，绝不打断手动拖拽） */
+const BUS_IDS = Object.keys(BUS_XZ) as BusId[];
+const STATION_LABEL: Record<BusId, string> = {
+  B1: '火电', B2: '水风', B3: '小镇', B4: '工业', B5: '光伏',
+};
+
+/** Focus points for the experiments that use the whole-board camera. */
 const EXP_TARGET: Record<ExperimentId, [number, number, number]> = {
   balance: [-2.8, 0.5, 1.8],
   pf: [1.4, 0.45, 2.2],
@@ -64,6 +72,20 @@ interface SteamSpriteItem {
   driftSeed: number;
 }
 
+function createCameraView(experiment: ExperimentId | null, overview: boolean, width: number, height: number) {
+  const aspect = width / Math.max(1, height);
+  if (experiment === 'balance' && !overview) {
+    const target = new THREE.Vector3(-6.4, 0.63, 2.75);
+    const fit = Math.max(1, 1.43 / aspect);
+    const position = new THREE.Vector3(0.6, 9.5, 14.9).multiplyScalar(fit).add(target);
+    return { position, target, fov: 25.8 };
+  }
+
+  const target = new THREE.Vector3(...(experiment && !overview ? EXP_TARGET[experiment] : [0, 0.62, 0.35]));
+  const fit = Math.min(1.68, width < 768 ? Math.max(1.16, 1.65 / aspect) : Math.max(1.07, 1.77 / aspect));
+  return { position: new THREE.Vector3(-0.9, 14.8, 21.8).multiplyScalar(fit), target, fov: 38 };
+}
+
 /**
  * 构建一条带悬垂弧度的三相细导线路径（经过变电站架构与每座格构铁塔横担挂点）
  */
@@ -89,39 +111,34 @@ function buildSaggingConductorCurve(
   return new THREE.CatmullRomCurve3(controlPts, false, 'catmullrom', 0.32);
 }
 
-/**
- * 方案 B：纯程序化极致精工 Three.js 3D 桌上微缩电网沙盘
- * 特性：连续起伏地形与地质剖面 + RoomEnvironment PBR 环境反射 + 镂空格构铁塔与三相真实垂度导线
- * + 双曲冷却塔/运煤火车/水电大坝/220棵树林 + 实时潮流/电压/频率/故障联动 + 桌面/手机自适应
- */
 export const TabletopGrid3D: React.FC = () => {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const markers = useRef<Partial<Record<BusId, HTMLButtonElement | null>>>({});
   const [hoveredLine, setHoveredLine] = useState<{ id: LineId; name: string; x: number; y: number } | null>(null);
+  const [selectedBus, setSelectedBus] = useState<BusId | null>(null);
+  const [models, setModels] = useState<GridModels | null>(null);
+  const started = useGridStore((s) => s.started);
+  const activeExp = useGridStore((s) => s.activeExp);
+  const flowForLabels = useGridStore((s) => s.flow);
+  const [overview, setOverview] = useState(false);
+  const overviewRef = useRef(false);
 
   // 供 60fps 渲染循环无重建读取最新物理与界面状态
   const stateRef = useRef(useGridStore.getState());
-  const flyTargetRef = useRef<THREE.Vector3 | null>(null);
 
   useEffect(() => {
-    let prevExp = useGridStore.getState().activeExp;
-    let prevStarted = useGridStore.getState().started;
-    return useGridStore.subscribe((s) => {
-      stateRef.current = s;
-      // 切换实验或从大厅进入实验时温和引导观察焦点
-      if (s.started && (s.activeExp !== prevExp || !prevStarted)) {
-        const [tx, ty, tz] = EXP_TARGET[s.activeExp];
-        flyTargetRef.current = new THREE.Vector3(tx, ty, tz);
-      } else if (!s.started && prevStarted) {
-        flyTargetRef.current = new THREE.Vector3(0.0, 0.5, 0.4);
-      }
-      prevExp = s.activeExp;
-      prevStarted = s.started;
+    let active = true;
+    void loadGridModels().then((loaded) => {
+      if (active) setModels(loaded);
     });
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => useGridStore.subscribe((s) => { stateRef.current = s; }), []);
 
   useEffect(() => {
     const container = mountRef.current;
-    if (!container) return;
+    if (!container || !models) return;
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
@@ -132,54 +149,48 @@ export const TabletopGrid3D: React.FC = () => {
     scene.fog = new THREE.FogExp2(0x14100d, 0.0115);
 
     const camera = new THREE.PerspectiveCamera(38, w / h, 0.2, 130);
-    const applyResponsiveCamera = (width: number, height: number) => {
-      const aspect = width / Math.max(1, height);
-      camera.aspect = aspect;
-      // 手机竖屏/窄屏自动拉远并略抬高俯角；桌面宽屏亦保持从容留白，完整框入双冷却塔、5台风机与整块木桌底座
-      const isNarrow = width < 768;
-      const distScale = isNarrow
-        ? Math.min(1.68, Math.max(1.08, 1.32 / Math.max(0.55, aspect)))
-        : 1.0;
-      camera.position.set(-0.9 * distScale, 15.8 * distScale, 20.6 * distScale);
-      camera.updateProjectionMatrix();
-    };
-    applyResponsiveCamera(w, h);
+    const lobbyView = createCameraView(null, true, w, h);
+    camera.position.copy(lobbyView.position);
 
     // 2. 高品质 PBR 渲染器 + RoomEnvironment 全局环境反射贴图
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 0.98;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const room = new RoomEnvironment();
+    const envRT = pmrem.fromScene(room, 0.04);
+    room.dispose();
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.52;
+    scene.environmentIntensity = 0.28;
 
     // 3. 轨道控制器（用户一旦开始拖拽立即取消自动聚焦，绝不抢手感）
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
-    controls.target.set(0.0, 0.35, 0.25);
+    controls.target.copy(lobbyView.target);
     controls.maxPolarAngle = Math.PI / 2.18;
     controls.minDistance = 7.5;
     controls.maxDistance = 46;
-    const cancelFly = () => {
-      flyTargetRef.current = null;
-    };
+    let flight: { from: ReturnType<typeof createCameraView>; to: ReturnType<typeof createCameraView>; time: number } | null = null;
+    let lastView = 'lobby';
+    let followedView = true;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const cancelFly = () => { flight = null; followedView = false; };
     controls.addEventListener('start', cancelFly);
 
     // 4. 三点工作室照明（暖阳主斜光 + 温暖天光木桌漫反 + 冷蓝背轮廓光）
-    scene.add(new THREE.HemisphereLight(0xfff4de, 0x2c2017, 0.68));
+    scene.add(new THREE.HemisphereLight(0xe8eee5, 0x453525, 0.53));
 
-    const sunLight = new THREE.DirectionalLight(0xffe6be, 1.75);
-    sunLight.position.set(13, 21, 13);
+    const sunLight = new THREE.DirectionalLight(0xffe7c6, 2.65);
+    sunLight.position.set(-14, 20, 13);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
     sunLight.shadow.camera.left = -16;
@@ -189,19 +200,20 @@ export const TabletopGrid3D: React.FC = () => {
     sunLight.shadow.camera.near = 4;
     sunLight.shadow.camera.far = 52;
     sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.normalBias = 0.025;
-    sunLight.shadow.radius = 3;
+    sunLight.shadow.normalBias = 0.018;
+    sunLight.shadow.radius = 2.3;
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7fb5ff, 0.44);
-    rimLight.position.set(-15, 11, -12);
+    const rimLight = new THREE.DirectionalLight(0xb3c6de, 0.35);
+    rimLight.position.set(15, 11, -12);
     scene.add(rimLight);
 
     // 5. 深胡桃木实验桌面（双贴图：颜色 + 凹凸，与沙盘托框底部 y=-0.81 严密贴合）
     const woodTex = createWalnutDeskTextures();
     const desk = new THREE.Mesh(
-      new THREE.PlaneGeometry(84, 58),
+      new THREE.PlaneGeometry(110, 100),
       new THREE.MeshStandardMaterial({
+        color: 0xdfcfc0,
         map: woodTex.map,
         bumpMap: woodTex.bump,
         bumpScale: 0.035,
@@ -210,7 +222,7 @@ export const TabletopGrid3D: React.FC = () => {
       })
     );
     desk.rotation.x = -Math.PI / 2;
-    desk.position.y = -0.81;
+    desk.position.set(0, -0.81, -15);
     desk.receiveShadow = true;
     scene.add(desk);
 
@@ -227,6 +239,7 @@ export const TabletopGrid3D: React.FC = () => {
     // 共享程序化接触阴影贴图与体积烟雾贴图
     const shadowTex = createContactShadowTexture();
     const smokeTex = createSoftSmokeTexture();
+    const gravelTex = createGravelTexture();
 
     // 6.2 精工火电厂（双曲冷却塔 + 红白烟囱 + 煤堆 + 运煤小火车）
     const thermal = createThermalPowerPlant(shadowTex);
@@ -265,17 +278,17 @@ export const TabletopGrid3D: React.FC = () => {
     diorama.add(buildings.group);
 
     // 6.5 220 棵实例化混植松树/阔叶树森林 + 贴地公路与跨河石拱桥
-    const forestAndRoads = createForestAndRoads();
+    const forestAndRoads = createForestAndRoads(models['rural-pole']);
     diorama.add(forestAndRoads);
 
     // 6.6 5 座精工变电站（精准落位于对应地形高度）
     const busPos3D = {} as Record<BusId, [number, number, number]>;
     const subBeacons = {} as Record<BusId, THREE.MeshStandardMaterial>;
-    (Object.keys(BUS_XZ) as BusId[]).forEach((id) => {
+    BUS_IDS.forEach((id) => {
       const [bx, bz] = BUS_XZ[id];
       const by = getTerrainHeight(bx, bz);
       busPos3D[id] = [bx, by, bz];
-      const sub = createDetailedSubstation(busPos3D[id], shadowTex);
+      const sub = createDetailedSubstation(busPos3D[id], shadowTex, gravelTex, models['station-cabinet']);
       diorama.add(sub.group);
       subBeacons[id] = sub.beaconMat;
     });
@@ -285,6 +298,7 @@ export const TabletopGrid3D: React.FC = () => {
     const hitMeshes: THREE.Mesh[] = [];
     const initLines = stateRef.current.grid.lines;
     const towerHeight = 1.82;
+    const importedTower = models['transmission-tower'];
 
     (Object.keys(initLines) as LineId[]).forEach((lid) => {
       const ln = initLines[lid];
@@ -295,7 +309,7 @@ export const TabletopGrid3D: React.FC = () => {
 
       // 水平方向单位向量与垂直于线路的横向单位向量（用于三相导线左右展开）
       const forward = new THREE.Vector3(spanVec.x, 0, spanVec.z).normalize();
-      const side = new THREE.Vector3(-forward.z, 0, forward.x).normalize();
+      const side = new THREE.Vector3(forward.z, 0, -forward.x);
 
       // 沿线按长度布设 2 或 3 座镂空格构铁塔
       const towerFracs = horizLen > 8.6 ? [0.24, 0.5, 0.76] : [0.33, 0.67];
@@ -308,19 +322,23 @@ export const TabletopGrid3D: React.FC = () => {
         const tz = aBase.z + spanVec.z * f;
         const ty = getTerrainHeight(tx, tz);
 
-        const tower = createLatticeTower(towerHeight);
+        const tower = importedTower?.clone() ?? createLatticeTower(towerHeight);
         tower.position.set(tx, ty - 0.03, tz);
-        // 铁塔横担沿局部 X 轴，lookAt 终点后横担自动垂直于导线方向
-        tower.lookAt(bBase.x, ty - 0.03, bBase.z);
+        tower.rotation.y = Math.atan2(forward.x, forward.z);
         diorama.add(tower);
 
-        // 下横担左右绝缘子挂点 + 上横担顶相参考挂点
-        const lowArmY = ty - 0.03 + towerHeight * 0.68 - 0.14;
-        const highArmY = ty - 0.03 + towerHeight * 0.88 - 0.14;
-        const basePt = new THREE.Vector3(tx, lowArmY, tz);
-        leftHangs.push(basePt.clone().addScaledVector(side, -0.51));
-        rightHangs.push(basePt.clone().addScaledVector(side, 0.51));
-        topHangs.push(new THREE.Vector3(tx, highArmY, tz).addScaledVector(side, 0.38));
+        const fallbackAnchors = [
+          new THREE.Vector3(-0.515, towerHeight * 0.68 - 0.15, 0),
+          new THREE.Vector3(0.515, towerHeight * 0.68 - 0.15, 0),
+          new THREE.Vector3(0.386, towerHeight * 0.88 - 0.15, 0),
+        ];
+        const hangPoints = PHASE_ANCHORS.map((name, i) => {
+          const node = tower.getObjectByName(name);
+          return node ? node.getWorldPosition(new THREE.Vector3()) : tower.localToWorld(fallbackAnchors[i]);
+        });
+        leftHangs.push(hangPoints[0]);
+        rightHangs.push(hangPoints[1]);
+        topHangs.push(hangPoints[2]);
       }
 
       // 变电站门型架构挂线起点/终点
@@ -356,7 +374,7 @@ export const TabletopGrid3D: React.FC = () => {
       });
 
       for (const c of [leftCurve, rightCurve, topCurve]) {
-        const geo = new THREE.TubeGeometry(c, 36, 0.017, 5, false);
+        const geo = new THREE.TubeGeometry(c, 44, 0.012, 5, false);
         const mesh = new THREE.Mesh(geo, cableMat);
         diorama.add(mesh);
       }
@@ -376,7 +394,7 @@ export const TabletopGrid3D: React.FC = () => {
       const pulseMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7 });
       const pulses: { mesh: THREE.Mesh; offset: number }[] = [];
       for (let k = 0; k < 8; k++) {
-        const pm = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), pulseMat);
+        const pm = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), pulseMat);
         diorama.add(pm);
         pulses.push({ mesh: pm, offset: k / 8 });
       }
@@ -440,8 +458,28 @@ export const TabletopGrid3D: React.FC = () => {
     };
 
     renderer.domElement.addEventListener('pointermove', onPointerMove);
+    const onPointerLeave = () => setHoveredLine(null);
+    renderer.domElement.addEventListener('pointerleave', onPointerLeave);
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
+
+    let post: ReturnType<typeof createMiniaturePost> | undefined;
+    const drawingSize = new THREE.Vector2();
+    const resizePost = () => {
+      renderer.getDrawingBufferSize(drawingSize);
+      post?.resize(drawingSize.x, drawingSize.y);
+    };
+    const requestView = (experiment: ExperimentId | null, wide: boolean, width: number, height: number, keepCamera = false) => {
+      const from = { position: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
+      const to = createCameraView(experiment, wide, width, height);
+      flight = {
+        from,
+        to: keepCamera ? { ...from, target: to.target } : to,
+        time: reduceMotion.matches ? 1 : 0,
+      };
+      followedView = true;
+      setHoveredLine(null);
+    };
 
     // 9. 响应式尺寸监听（同时支持浏览器缩放与手机端下部面板展开/收起）
     let prevAspect = w / Math.max(1, h);
@@ -452,13 +490,14 @@ export const TabletopGrid3D: React.FC = () => {
       if (nw <= 0 || nh <= 0) return;
       const nextAspect = nw / nh;
       camera.aspect = nextAspect;
-      if (Math.abs(nextAspect - prevAspect) > 0.25) {
-        applyResponsiveCamera(nw, nh);
+      if (followedView && Math.abs(nextAspect - prevAspect) > 0.18) {
+        const st = stateRef.current;
+        requestView(st.started ? st.activeExp : null, overviewRef.current, nw, nh);
         prevAspect = nextAspect;
-      } else {
-        camera.updateProjectionMatrix();
       }
+      camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
+      resizePost();
     };
     window.addEventListener('resize', onResize);
     const ro = new ResizeObserver(() => onResize());
@@ -468,6 +507,7 @@ export const TabletopGrid3D: React.FC = () => {
     let rafId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
+    const projected = new THREE.Vector3();
 
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
@@ -499,12 +539,12 @@ export const TabletopGrid3D: React.FC = () => {
           item.anchor.y + p * 1.85,
           item.anchor.z - p * 0.22 + Math.cos(elapsed * 0.6 + item.driftSeed) * 0.09
         );
-        const sz = 0.56 + p * 1.45;
+        const sz = 0.26 + p * 0.78;
         item.sprite.scale.set(sz, sz, 1);
         // 前 16% 淡入，后 84% 平滑消散至 0
         const fadeIn = Math.min(1, p / 0.16);
         const fadeOut = Math.max(0, 1 - Math.max(0, p - 0.22) / 0.78);
-        item.mat.opacity = 0.72 * fadeIn * fadeOut;
+        item.mat.opacity = 0.42 * fadeIn * fadeOut;
       }
 
       // 10.4 小镇/工厂/新城窗户灯光亮度严格绑定母线实时电压标幺值
@@ -519,6 +559,7 @@ export const TabletopGrid3D: React.FC = () => {
       updateWindowLights(buildings.townWindowMats, 'B3');
       updateWindowLights(buildings.factoryWindowMats, 'B4');
       updateWindowLights(buildings.cityWindowMats, 'B5');
+      thermal.windowMat.emissiveIntensity = flow.buses.B1.energized ? 0.58 : 0;
 
       // 10.5 5 座变电站电压状态塔灯
       (Object.keys(subBeacons) as BusId[]).forEach((bid) => {
@@ -552,9 +593,9 @@ export const TabletopGrid3D: React.FC = () => {
             lv.cableMat.emissiveIntensity = 0.95 + blink * 0.8;
             lv.pulseMat.color.setHex(0xfca5a5);
           } else if (lr.loadingPct > 80) {
-            lv.cableMat.color.setHex(0xf97316);
-            lv.cableMat.emissive.setHex(0xea580c);
-            lv.cableMat.emissiveIntensity = 0.62;
+            lv.cableMat.color.setHex(0xb87539);
+            lv.cableMat.emissive.setHex(0xdf681e);
+            lv.cableMat.emissiveIntensity = 0.36;
             lv.pulseMat.color.setHex(0xfed7aa);
           } else {
             lv.cableMat.color.setHex(0xd9c28c);
@@ -587,22 +628,56 @@ export const TabletopGrid3D: React.FC = () => {
         faultArcGroup.visible = false;
       }
 
-      // 10.8 实验切换丝滑焦点引导（若用户拖动过则已清空 flyTargetRef）
-      if (flyTargetRef.current) {
-        controls.target.lerp(flyTargetRef.current, Math.min(1, dt * 4.2));
-        if (controls.target.distanceTo(flyTargetRef.current) < 0.04) {
-          controls.target.copy(flyTargetRef.current);
-          flyTargetRef.current = null;
-        }
+      const width = container.clientWidth || w;
+      const height = container.clientHeight || h;
+      const wide = overviewRef.current && st.activeExp === 'balance';
+      const view = st.started ? (wide ? 'overview' : st.activeExp) : 'lobby';
+      if (view !== lastView) {
+        const isSpecialView = (mode: string) => mode === 'balance' || mode === 'overview' || mode === 'lobby';
+        requestView(st.started ? st.activeExp : null, wide, width, height, !isSpecialView(lastView) && !isSpecialView(view));
+        lastView = view;
       }
 
-      // 10.9 大厅欢迎态缓慢优雅微幅推拉，增强桌面微缩艺术质感（保证双冷却塔与风机绝不切边）
-      if (!st.started && (container.clientWidth || window.innerWidth) >= 768) {
+      if (flight) {
+        flight.time = Math.min(1, flight.time + dt / 0.88);
+        const t = THREE.MathUtils.smoothstep(flight.time, 0, 1);
+        controls.target.lerpVectors(flight.from.target, flight.to.target, t);
+        camera.position.lerpVectors(flight.from.position, flight.to.position, t);
+        camera.fov = THREE.MathUtils.lerp(flight.from.fov, flight.to.fov, t);
+        camera.updateProjectionMatrix();
+        if (flight.time === 1) flight = null;
+      } else if (view === 'lobby' && followedView && width >= 768 && !reduceMotion.matches) {
         camera.position.x = -0.9 + Math.sin(elapsed * 0.14) * 1.25;
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      if (view === 'balance') {
+        if (post === undefined) {
+          post = createMiniaturePost(renderer);
+          resizePost();
+        }
+        if (post) {
+          const focus = camera.position.distanceTo(controls.target);
+          post.render(scene, camera, focus, THREE.MathUtils.clamp((38 - camera.fov) / 12.2, 0, 1));
+        } else {
+          renderer.render(scene, camera);
+        }
+      } else {
+        renderer.render(scene, camera);
+      }
+
+      for (const id of BUS_IDS) {
+        const marker = markers.current[id];
+        if (!marker) continue;
+        const [x, y, z] = busPos3D[id];
+        projected.set(x, y + 1.02, z).project(camera);
+        const left = (projected.x + 1) * width / 2;
+        const top = (1 - projected.y) * height / 2;
+        const visible = projected.z > -1 && projected.z < 1 && left >= 40 && left <= width - 40
+          && top >= 28 && top <= height - 16;
+        marker.style.visibility = visible ? 'visible' : 'hidden';
+        if (visible) marker.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0) translate(-50%, -100%)`;
+      }
     };
     rafId = requestAnimationFrame(animate);
 
@@ -612,32 +687,81 @@ export const TabletopGrid3D: React.FC = () => {
       window.removeEventListener('resize', onResize);
       controls.removeEventListener('start', cancelFly);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
+      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
+      post?.dispose();
       envRT.dispose();
       pmrem.dispose();
       woodTex.map.dispose();
       woodTex.bump.dispose();
       shadowTex.dispose();
       smokeTex.dispose();
+      gravelTex.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [models]);
+
+  const selectedStation = selectedBus ? flowForLabels.buses[selectedBus] : null;
+  const lineFlow = hoveredLine ? flowForLabels.lines[hoveredLine.id] : null;
 
   return (
     <div ref={mountRef} className="relative h-full w-full select-none">
+      {started && activeExp === 'balance' && (
+        <button
+          type="button"
+          onClick={() => {
+            overviewRef.current = !overviewRef.current;
+            setOverview(overviewRef.current);
+          }}
+          className="absolute right-3 top-3 z-20 rounded-md border border-white/25 bg-stone-950/90 px-2.5 py-1.5 text-xs text-amber-100 shadow-md hover:border-amber-300/80 focus-visible:outline-2 focus-visible:outline-amber-300"
+        >
+          {overview ? '实验近景' : '全网视图'}
+        </button>
+      )}
+      {started && BUS_IDS.map((id) => {
+        const bus = flowForLabels.buses[id];
+        const selected = id === selectedBus;
+        const color = !bus.energized ? 'bg-stone-500' : bus.vPu < 0.95 ? 'bg-amber-400' : 'bg-emerald-400';
+        return (
+          <button
+            key={id}
+            type="button"
+            ref={(element) => { markers.current[id] = element; }}
+            aria-label={`${id} ${bus.name}`}
+            aria-pressed={selected}
+            onClick={() => setSelectedBus((previous) => previous === id ? null : id)}
+            className={`invisible absolute left-0 top-0 z-10 flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded border px-1.5 text-xs text-stone-50 shadow-md focus-visible:outline-2 focus-visible:outline-amber-300 sm:px-2 ${selected ? 'border-amber-300 bg-[#34281c]' : 'border-white/25 bg-stone-950/90 hover:border-amber-300/80'}`}
+          >
+            <span className={`size-1.5 rounded-full ${color}`} aria-hidden="true" />
+            <span className="font-mono-num">{id}</span>
+            <span className="hidden sm:inline">{STATION_LABEL[id]}</span>
+          </button>
+        );
+      })}
+      {started && selectedStation && (
+        <div role="status" className="pointer-events-none absolute left-2 top-2 z-20 rounded-lg border border-amber-400/30 bg-[#1a1612]/95 px-3 py-2 text-xs text-stone-200 shadow-lg md:left-4 md:top-[4.5rem]">
+          <p className="font-semibold text-amber-100">{selectedStation.id} · {selectedStation.name}</p>
+          <p className="mt-1 font-mono-num">
+            {selectedStation.energized ? `${selectedStation.vPu.toFixed(3)} p.u. · ${selectedStation.vKv.toFixed(1)} kV` : '失电'}
+          </p>
+          <p className="font-mono-num">发电 {selectedStation.pGenMw.toFixed(1)} MW · 负荷 {selectedStation.pLoadMw.toFixed(1)} MW</p>
+        </div>
+      )}
       {/* 悬停 3D 高压输电线时的工程提示气泡 */}
-      {hoveredLine && (
+      {hoveredLine && lineFlow && (
         <div
           className="pointer-events-none fixed z-40 rounded border border-amber-400/50 bg-[#1a1612]/90 px-2.5 py-1 text-xs text-amber-100 shadow-lg"
           style={{ left: hoveredLine.x + 14, top: hoveredLine.y - 14 }}
         >
           <span className="font-mono-num font-bold text-amber-300">{hoveredLine.id}</span> · {hoveredLine.name}
-          <span className="ml-1.5 text-[10.5px] text-stone-300">(点击切换合/分闸)</span>
+          <p className="mt-0.5 text-[10.5px] text-stone-300">
+            {!lineFlow.closed ? '分闸' : !lineFlow.energized ? '合闸 · 失电' : `合闸 · ${lineFlow.loadingPct.toFixed(0)}% 负载`} · 点击切换
+          </p>
         </div>
       )}
     </div>

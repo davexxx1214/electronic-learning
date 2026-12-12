@@ -3,3 +3,4 @@ dist/
 *.pem
 config.yaml
 .DS_Store
+src/components/scene/local-models/

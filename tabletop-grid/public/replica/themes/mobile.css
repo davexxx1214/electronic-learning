@@ -1,0 +1,471 @@
+/* ==========================================================================
+ * 桌上电网 · 手机端深度 UI 适配样式（P0 + P1）
+ * - 单行瘦身顶栏 + 「更多」收纳菜单
+ * - 任务卡默认折叠防夹击 + 底部安全区控制台
+ * - 大厅 6 章目录改为横向滑动卡片（免 hover，直接点选 14 实验）
+ * - 3D 浮标精简防重叠 + 触控热区优化 + 横屏布局优化
+ * ========================================================================== */
+
+/* 触屏设备彻底禁用悬停 tooltip 黏连 */
+@media (hover: none), (pointer: coarse) {
+  .ibtn:after,
+  .ibtn:hover:after,
+  .ibtn:focus-visible:after {
+    display: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* 桌面端默认隐藏手机专属「更多」按钮 */
+.mob-more-wrap {
+  display: none;
+  position: relative;
+}
+
+/* ==========================================================================
+ * 手机竖屏 / 窄屏（<= 680px）
+ * ========================================================================== */
+@media (max-width: 680px) {
+  /* 窄屏下禁用图标悬停 tooltip，避免点击后遮挡 */
+  .ibtn:after,
+  .ibtn:hover:after,
+  .ibtn:focus-visible:after {
+    display: none !important;
+  }
+
+  /* 1. 顶栏强制单行瘦身，腾出顶部大片沙盘视野 */
+  .topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px !important;
+  }
+
+  #hud[data-mode="lab"] .topbar:before {
+    height: calc(58px + env(safe-area-inset-top)) !important;
+  }
+
+  .top-left {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 6px !important;
+  }
+
+  .top-right {
+    flex: 0 0 auto;
+    gap: 6px !important;
+  }
+
+  .ibtn {
+    width: 36px;
+    height: 36px;
+    flex: none;
+  }
+
+  .plate {
+    min-width: 0;
+    padding: 4px 10px 5px !important;
+    gap: 6px !important;
+    outline-width: 2px !important;
+    border-radius: 7px;
+  }
+
+  .plate-n {
+    font-size: 12px !important;
+  }
+
+  .plate-t {
+    font-size: 14px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .seals {
+    display: none !important;
+  }
+
+  /* 隐藏被收纳进「更多」菜单的低频顶栏按钮 */
+  .topbar .mob-collapsed-btn {
+    display: none !important;
+  }
+
+  .mob-more-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* 「更多」弹出菜单（图标 + 中文标签，手机端一目了然） */
+  .mob-more-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 176px;
+    padding: 6px;
+    border-radius: var(--r);
+    background: var(--panel-solid);
+    border: 1px solid var(--panel-line);
+    box-shadow: var(--shadow);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: var(--cream);
+    animation: theme-pop-in 0.16s var(--ease);
+  }
+
+  .mob-more-menu[hidden] {
+    display: none !important;
+  }
+
+  .mob-more-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--cream);
+    font: 500 14px/1.3 var(--sans);
+    text-align: left;
+  }
+
+  .mob-more-item:active,
+  .mob-more-item:hover {
+    background: color-mix(in srgb, var(--brass) 18%, transparent);
+  }
+
+  .mob-more-item.is-on {
+    color: var(--brass-hi);
+    font-weight: 600;
+  }
+
+  .mob-more-item .mob-more-ico {
+    width: 18px;
+    height: 18px;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    opacity: 0.9;
+  }
+
+  .mob-more-item .mob-more-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-left: auto;
+    background: var(--brass-hi);
+    display: none;
+  }
+
+  .mob-more-item.is-on .mob-more-dot {
+    display: block;
+  }
+
+  /* 2. 任务卡：上移贴近单行顶栏，展开时限制最大高度，折叠成紧凑单行胶囊 */
+  .task {
+    top: calc(54px + env(safe-area-inset-top)) !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-height: 44dvh !important;
+    padding: 8px 12px 10px !important;
+    z-index: 6;
+  }
+
+  .task.folded {
+    right: auto !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px);
+    padding: 2px 10px 2px 8px !important;
+  }
+
+  .task.folded .tier-tab {
+    padding: 6px 8px !important;
+    font-size: 13px !important;
+  }
+
+  .goal {
+    font-size: 14.5px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .status,
+  .hint {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+
+  .task-foot {
+    margin-top: 6px !important;
+    gap: 6px !important;
+  }
+
+  /* 3. 底部控制台：紧凑排版 + 底部安全区 + 触控滑块优化 */
+  .console {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    max-width: none !important;
+    padding: 12px 10px 8px !important;
+    border-radius: 12px !important;
+  }
+
+  .console-fold {
+    top: -18px !important;
+    right: 8px !important;
+  }
+
+  .console.folded {
+    left: auto !important;
+    right: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+  }
+
+  .console-row {
+    gap: 8px 10px !important;
+    justify-content: flex-start !important;
+    max-height: 28dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ctl-group {
+    border-right: 0 !important;
+    padding-right: 0 !important;
+    width: 100%;
+  }
+
+  .ctl-row {
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+
+  .ctl {
+    min-width: 118px !important;
+    flex: 1 1 118px;
+  }
+
+  .ctl.wide {
+    min-width: 100% !important;
+    flex: 1 1 100%;
+  }
+
+  .ctl-label,
+  .ctl output {
+    font-size: 12.5px !important;
+  }
+
+  .ro-num {
+    font-size: 17px !important;
+  }
+
+  .btn {
+    min-height: 36px !important;
+    padding: 5px 12px !important;
+    font-size: 13px !important;
+  }
+
+  .slider input {
+    height: 30px !important;
+  }
+
+  .slider input::-webkit-slider-thumb {
+    width: 22px !important;
+    height: 22px !important;
+    margin-top: -8px !important;
+  }
+
+  /* 4. 大厅首页（Hub）：精简标题 + 6 章目录改为横向滑动卡片（直接展开子实验，免 hover） */
+  .hub-title {
+    top: calc(54px + env(safe-area-inset-top)) !important;
+    left: 16px !important;
+    right: 16px !important;
+    max-width: none !important;
+  }
+
+  .hub-title h1 {
+    font-size: 32px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  .hub-title .tagline {
+    font-size: 12px !important;
+    letter-spacing: 0.16em !important;
+    margin-top: 6px !important;
+  }
+
+  .hub-title .lead {
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    margin-top: 8px !important;
+  }
+
+  .hub-title .cta {
+    margin-top: 12px !important;
+    gap: 8px !important;
+  }
+
+  .hub-title .cta .btn {
+    min-height: 40px !important;
+    padding: 6px 16px !important;
+    font-size: 14px !important;
+  }
+
+  .hub-foot {
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom)) !important;
+    gap: 6px !important;
+  }
+
+  .chapters {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px !important;
+    padding: 2px 2px 6px !important;
+    align-items: stretch !important;
+  }
+
+  .chapters::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .chapter {
+    flex: 0 0 72vw !important;
+    max-width: 248px !important;
+    scroll-snap-align: start;
+    padding: 9px 10px !important;
+  }
+
+  .chapter h4 {
+    font-size: 13px !important;
+  }
+
+  /* 手机上直接展开每张卡片内的子实验列表，彻底摆脱 hover 依赖 */
+  .chapter .labs {
+    opacity: 1 !important;
+    max-height: 160px !important;
+    margin-top: 6px !important;
+  }
+
+  .lab-link {
+    font-size: 13.5px !important;
+    padding: 5px 6px !important;
+  }
+
+  .hub-note {
+    font-size: 11.5px !important;
+    gap: 10px !important;
+  }
+
+  .hub-note .wm {
+    font-size: 12.5px !important;
+    letter-spacing: 0.18em !important;
+  }
+
+  /* 5. 3D 浮标与图钉精简，减少窄屏重叠 */
+  .tag {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    padding: 2px 6px !important;
+    border-radius: 5px !important;
+  }
+
+  .tag.big {
+    font-size: 13px !important;
+    padding: 2px 8px !important;
+  }
+
+  .tag.click {
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pin .head {
+    font-size: 12px !important;
+    padding: 3px 8px 3px 4px !important;
+    gap: 5px !important;
+  }
+
+  .pin .head b {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 11px !important;
+  }
+
+  .pin .stem {
+    height: 18px !important;
+  }
+
+  /* 6. 原理抽屉、数值面板、通关提示卡与弹窗适配 */
+  .drawer {
+    width: 100vw !important;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .reveal,
+  .reveal.brief,
+  .numbers {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-height: 52dvh !important;
+  }
+
+  .reveal {
+    top: calc(56px + env(safe-area-inset-top)) !important;
+  }
+
+  .numbers {
+    bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .modal {
+    width: calc(100vw - 24px) !important;
+    max-height: 82dvh !important;
+    padding: 14px 14px 16px !important;
+  }
+
+  .theme-toast {
+    top: calc(56px + env(safe-area-inset-top)) !important;
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+    font-size: 13px;
+    padding: 6px 14px;
+  }
+}
+
+/* ==========================================================================
+ * 手机横屏紧凑模式（短高屏 <= 520px）
+ * ========================================================================== */
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar {
+    padding: 6px 12px !important;
+  }
+
+  .ibtn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .task {
+    top: 48px !important;
+    left: 10px !important;
+    max-height: calc(100dvh - 60px) !important;
+  }
+
+  .console {
+    bottom: 6px !important;
+    padding: 6px 10px !important;
+  }
+}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addRuralFeeder } from '@/components/scene/gridModels';
 import {
   BOARD_D,
   BOARD_W,
@@ -20,6 +21,15 @@ function makeStrut(a: THREE.Vector3, b: THREE.Vector3, radius: number, mat: THRE
   mesh.position.copy(a).addScaledVector(dir, 0.5);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
   mesh.castShadow = true;
+  return mesh;
+}
+
+function addBox(parent: THREE.Group, size: [number, number, number], at: [number, number, number], mat: THREE.Material): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+  mesh.position.set(...at);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
   return mesh;
 }
 
@@ -99,6 +109,7 @@ export function createLatticeTower(height = 1.85): THREE.Group {
 export function createThermalPowerPlant(shadowTex: THREE.CanvasTexture): {
   group: THREE.Group;
   steamAnchors: THREE.Vector3[];
+  windowMat: THREE.MeshStandardMaterial;
 } {
   const g = new THREE.Group();
   const baseX = -9.4;
@@ -109,38 +120,60 @@ export function createThermalPowerPlant(shadowTex: THREE.CanvasTexture): {
   // 灰色混凝土地坪
   const pad = new THREE.Mesh(
     new THREE.BoxGeometry(3.8, 0.06, 2.9),
-    new THREE.MeshStandardMaterial({ color: 0x575b5e, roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ color: 0x858078, roughness: 0.96 })
   );
   pad.position.set(0.15, 0.02, 0.1);
   pad.receiveShadow = true;
   g.add(pad);
 
-  // LatheGeometry 生成真正的双曲收腰冷却塔轮廓
-  const lathePts: THREE.Vector2[] = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16; // 0=底, 1=顶
-    const y = t * 1.48;
-    // 双曲线收腰：底部 0.52 → 喉部(0.74) 0.27 → 顶部微扩 0.31
-    const r = 0.27 + 0.25 * Math.pow((t - 0.74) / 0.74, 2) * (t < 0.74 ? 1 : 0.48);
-    lathePts.push(new THREE.Vector2(r, y));
-  }
-  const coolingGeo = new THREE.LatheGeometry(lathePts, 24);
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.84, side: THREE.DoubleSide });
-  const darkInnerMat = new THREE.MeshStandardMaterial({ color: 0x1e2226, roughness: 1 });
+  const towerHeight = 1.44;
+  const shellBase = 0.19;
+  const profile = Array.from({ length: 21 }, (_, i) => {
+    const t = i / 20;
+    const flare = t <= 0.72 ? 0.19 * ((0.72 - t) / 0.72) ** 1.68 : 0.05 * ((t - 0.72) / 0.28) ** 1.6;
+    return new THREE.Vector2(0.27 + flare, t * towerHeight);
+  });
+  const wallThickness = 0.022;
+  const innerProfile = profile.map(({ x, y }) => new THREE.Vector2(x - wallThickness, y)).reverse();
+  const coolingGeo = new THREE.LatheGeometry(profile, 36);
+  const innerGeo = new THREE.LatheGeometry(innerProfile, 36);
+  const lipGeo = new THREE.TorusGeometry(profile[profile.length - 1].x - wallThickness / 2, 0.017, 8, 40);
+  const floorGeo = new THREE.CircleGeometry(profile[0].x - 0.015, 36);
+  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xc6bbab, roughness: 0.89 });
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0x8d8071, roughness: 0.97 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xd1c6b2, roughness: 0.86 });
+  const braceMat = new THREE.MeshStandardMaterial({ color: 0x989082, roughness: 0.95 });
 
   const steamAnchors: THREE.Vector3[] = [];
-  for (const [dx, dz] of [[-0.95, -0.58], [0.22, -0.58]]) {
+  for (const [dx, dz] of [[-1.28, 0.62], [-0.43, 0.22]]) {
     const tower = new THREE.Mesh(coolingGeo, concreteMat);
-    tower.position.set(dx, 0.06, dz);
+    tower.position.set(dx, shellBase, dz);
     tower.castShadow = true;
     tower.receiveShadow = true;
     g.add(tower);
 
-    // 塔口内部暗腔（增强真实厚度感）
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.29, 18), darkInnerMat);
-    hole.rotation.x = -Math.PI / 2;
-    hole.position.set(dx, 1.52, dz);
-    g.add(hole);
+    const lining = new THREE.Mesh(innerGeo, innerMat);
+    lining.position.copy(tower.position);
+    lining.receiveShadow = true;
+    g.add(lining);
+    const lip = new THREE.Mesh(lipGeo, lipMat);
+    lip.rotation.x = -Math.PI / 2;
+    lip.position.set(dx, shellBase + towerHeight, dz);
+    lip.castShadow = true;
+    g.add(lip);
+    const floor = new THREE.Mesh(floorGeo, innerMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(dx, 0.056, dz);
+    floor.receiveShadow = true;
+    g.add(floor);
+
+    for (let i = 0; i < 14; i++) {
+      const footAngle = i * Math.PI * 2 / 14;
+      const headAngle = footAngle + (i % 2 ? -0.095 : 0.095);
+      const foot = new THREE.Vector3(dx + 0.49 * Math.cos(footAngle), 0.056, dz + 0.49 * Math.sin(footAngle));
+      const head = new THREE.Vector3(dx + 0.447 * Math.cos(headAngle), shellBase + 0.01, dz + 0.447 * Math.sin(headAngle));
+      g.add(makeStrut(foot, head, 0.024, braceMat));
+    }
 
     // 底部人字支撑阴影环
     const shadow = new THREE.Mesh(
@@ -151,7 +184,7 @@ export function createThermalPowerPlant(shadowTex: THREE.CanvasTexture): {
     shadow.position.set(dx, 0.06, dz);
     g.add(shadow);
 
-    steamAnchors.push(new THREE.Vector3(baseX + dx, baseY + 1.56, baseZ + dz));
+    steamAnchors.push(new THREE.Vector3(baseX + dx, baseY + shellBase + towerHeight + 0.04, baseZ + dz));
   }
 
   // 红白 8 段航空警示环高烟囱
@@ -160,51 +193,71 @@ export function createThermalPowerPlant(shadowTex: THREE.CanvasTexture): {
     new THREE.CylinderGeometry(0.095, 0.175, 2.35, 18),
     new THREE.MeshStandardMaterial({ map: chimneyTex, roughness: 0.62 })
   );
-  chimney.position.set(1.12, 1.22, -0.62);
+  chimney.position.set(-1.55, 1.22, -1.06);
   chimney.castShadow = true;
   g.add(chimney);
 
-  // 汽机主厂房 + 锅炉间（阶梯式双体工业建筑）
-  const hallMat = new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: 0.78 });
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.72, metalness: 0.2 });
+  const hallMat = new THREE.MeshStandardMaterial({ color: 0xcdc3b0, roughness: 0.86 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x9daab0, roughness: 0.87 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x4c5c62, roughness: 0.76, metalness: 0.13 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x969c97, roughness: 0.82 });
   const glassMat = new THREE.MeshStandardMaterial({
-    color: 0xffe4a0,
-    emissive: 0xd98a2b,
-    emissiveIntensity: 0.55,
-    roughness: 0.25,
-    metalness: 0.3,
+    color: 0xb4a57f,
+    emissive: 0xe0a354,
+    emissiveIntensity: 0.3,
+    roughness: 0.47,
   });
 
-  const boiler = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.96, 0.88), hallMat);
-  boiler.position.set(0.32, 0.52, 0.42);
-  boiler.castShadow = true;
-  boiler.receiveShadow = true;
-  g.add(boiler);
+  addBox(g, [1.35, 1.30, 0.84], [-0.95, 0.71, -0.73], wallMat);
+  addBox(g, [1.47, 0.07, 0.96], [-0.95, 1.39, -0.73], roofMat);
+  for (const y of [0.29, 0.61, 0.93, 1.25]) {
+    addBox(g, [1.37, 0.034, 0.86], [-0.95, y, -0.73], trimMat);
+  }
+  for (const x of [-1.54, -0.36]) {
+    addBox(g, [0.07, 1.24, 0.052], [x, 0.69, -0.298], trimMat);
+  }
 
-  const boilerRoof = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.07, 0.92), roofMat);
-  boilerRoof.position.set(0.32, 1.02, 0.42);
-  g.add(boilerRoof);
+  addBox(g, [1.43, 0.66, 0.73], [0.75, 0.39, 0.84], hallMat);
+  for (const side of [-1, 1]) {
+    const slope = addBox(g, [1.53, 0.045, 0.45], [0.75, 0.79, 0.84 + side * 0.198], roofMat);
+    slope.rotation.x = side * 0.30;
+  }
+  addBox(g, [1.46, 0.048, 0.76], [0.75, 0.18, 0.84], trimMat);
+  addBox(g, [0.27, 0.25, 0.025], [1.23, 0.19, 1.215], roofMat);
 
-  const turbine = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.62, 0.72), hallMat);
-  turbine.position.set(-0.35, 0.35, 0.88);
-  turbine.castShadow = true;
-  g.add(turbine);
+  const panes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.095, 0.115, 0.014), glassMat, 40);
+  const windowTransform = new THREE.Object3D();
+  let windowIndex = 0;
+  for (const y of [0.35, 0.55]) {
+    for (const z of [0.468, 1.212]) {
+      for (let i = 0; i < 10; i++) {
+        windowTransform.position.set(0.13 + i * 0.137, y, z);
+        windowTransform.updateMatrix();
+        panes.setMatrixAt(windowIndex++, windowTransform.matrix);
+      }
+    }
+  }
+  panes.receiveShadow = true;
+  g.add(panes);
 
-  const turbineRoof = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.76), roofMat);
-  turbineRoof.position.set(-0.35, 0.68, 0.88);
-  g.add(turbineRoof);
-
-  // 厂房侧窗带
-  const winStrip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.74), glassMat);
-  winStrip.position.set(-0.35, 0.44, 0.88);
-  g.add(winStrip);
+  const galleryStart = new THREE.Vector3(1.75, 0.91, 1.04);
+  const galleryEnd = new THREE.Vector3(-0.40, 1.18, -0.28);
+  const gallery = new THREE.Mesh(new THREE.BoxGeometry(galleryStart.distanceTo(galleryEnd), 0.125, 0.17), roofMat);
+  gallery.position.copy(galleryStart).lerp(galleryEnd, 0.5);
+  gallery.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), galleryEnd.clone().sub(galleryStart).normalize());
+  gallery.castShadow = true;
+  g.add(gallery);
+  addBox(g, [0.066, 0.86, 0.08], [1.75, 0.47, 1.04], trimMat);
 
   // 黑色煤场煤堆
   const coalMat = new THREE.MeshStandardMaterial({ color: 0x1e1f22, roughness: 0.96, flatShading: true });
-  const coal = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.34, 7), coalMat);
-  coal.position.set(-1.32, 0.21, 0.82);
-  coal.scale.set(1.2, 0.8, 1.0);
-  g.add(coal);
+  for (const [x, z, scale] of [[1.73, 0.89, 1], [1.87, 1.08, 0.63], [1.59, 1.17, 0.52]]) {
+    const coal = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.29, 7), coalMat);
+    coal.position.set(x, 0.05 + 0.145 * scale, z);
+    coal.scale.setScalar(scale);
+    coal.castShadow = true;
+    g.add(coal);
+  }
 
   // 厂前微缩运煤小火车（铁轨 + 红黑机车 + 两节煤车厢）
   const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.4 });
@@ -244,7 +297,7 @@ export function createThermalPowerPlant(shadowTex: THREE.CanvasTexture): {
   }
   g.add(trainGroup);
 
-  return { group: g, steamAnchors };
+  return { group: g, steamAnchors, windowMat: glassMat };
 }
 
 /**
@@ -348,7 +401,9 @@ export function createHydroAndWindAssets(): { group: THREE.Group; windRotors: TH
  */
 export function createDetailedSubstation(
   pos: [number, number, number],
-  shadowTex: THREE.CanvasTexture
+  shadowTex: THREE.CanvasTexture,
+  gravel: THREE.Texture,
+  cabinet?: THREE.Group,
 ): { group: THREE.Group; beaconMat: THREE.MeshStandardMaterial } {
   const g = new THREE.Group();
   g.position.set(pos[0], pos[1], pos[2]);
@@ -362,14 +417,33 @@ export function createDetailedSubstation(
   shadow.position.y = 0.01;
   g.add(shadow);
 
-  // 碎石场坪 + 混凝土围边
-  const pad = new THREE.Mesh(
-    new THREE.BoxGeometry(1.62, 0.07, 1.24),
-    new THREE.MeshStandardMaterial({ color: 0x767c80, roughness: 0.94 })
-  );
-  pad.position.y = 0.035;
+  const borderMat = new THREE.MeshStandardMaterial({ color: 0x9f998c, roughness: 0.96 });
+  addBox(g, [1.68, 0.063, 1.30], [0, 0.026, 0], borderMat);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.61, 1.23), new THREE.MeshStandardMaterial({
+    color: 0xb4a78f, map: gravel, bumpMap: gravel, bumpScale: 0.022, roughness: 0.96,
+  }));
+  pad.rotation.x = -Math.PI / 2;
+  pad.position.y = 0.060;
   pad.receiveShadow = true;
   g.add(pad);
+
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x657069, roughness: 0.76, metalness: 0.23 });
+  const fencePosts = [
+    ...[-0.75, -0.39, 0, 0.39, 0.75].map((x) => [x, -0.58]),
+    ...[-0.75, -0.39, 0.26, 0.57, 0.75].map((x) => [x, 0.58]),
+    ...[-0.29, 0, 0.29].flatMap((z) => [[-0.75, z], [0.75, z]]),
+  ];
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.20, 0.022), fenceMat, fencePosts.length);
+  const matrix = new THREE.Matrix4();
+  fencePosts.forEach(([x, z], i) => posts.setMatrixAt(i, matrix.makeTranslation(x, 0.16, z)));
+  posts.castShadow = true;
+  g.add(posts);
+  for (const y of [0.125, 0.235]) {
+    addBox(g, [1.50, 0.012, 0.012], [0, y, -0.58], fenceMat);
+    addBox(g, [0.36, 0.012, 0.012], [-0.57, y, 0.58], fenceMat);
+    addBox(g, [0.49, 0.012, 0.012], [0.505, y, 0.58], fenceMat);
+    for (const x of [-0.75, 0.75]) addBox(g, [0.012, 0.012, 1.16], [x, y, 0], fenceMat);
+  }
 
   // 精工主变压器（油箱 + 两侧散热片 + 顶部圆柱油枕 + 3 根高压瓷套管）
   const txGroup = new THREE.Group();
@@ -401,22 +475,40 @@ export function createDetailedSubstation(
   }
   g.add(txGroup);
 
-  // 白色格构门型母线构架 + 3 根断路器绝缘子柱
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0xdbe1e8, metalness: 0.65, roughness: 0.32 });
-  for (const dx of [-0.66, 0.0, 0.66]) {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.78, 0.045), frameMat);
-    col.position.set(dx, 0.42, -0.36);
-    col.castShadow = true;
-    g.add(col);
+  if (cabinet) {
+    const serviceCabinet = cabinet.clone();
+    serviceCabinet.position.set(-0.63, 0.07, 0.42);
+    serviceCabinet.rotation.y = Math.PI / 12;
+    g.add(serviceCabinet);
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.045, 0.045), frameMat);
-  beam.position.set(0, 0.78, -0.36);
-  g.add(beam);
+
+  // The rear crossbeam carries the three transmission conductors at y=0.78, z=-0.34.
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0xbec5c2, metalness: 0.54, roughness: 0.48 });
+  for (const [z, y] of [[-0.34, 0.78], [-0.03, 0.64]]) {
+    for (const x of [-0.66, 0.66]) {
+      addBox(g, [0.043, y - 0.07, 0.043], [x, (y + 0.07) / 2, z], frameMat);
+      addBox(g, [0.14, 0.032, 0.14], [x, 0.079, z], borderMat);
+      const knee = addBox(g, [0.03, 0.23, 0.03], [x * 0.89, y - 0.075, z], frameMat);
+      knee.rotation.z = -Math.sign(x) * Math.PI / 4;
+    }
+    addBox(g, [1.42, 0.038, 0.046], [0, y, z], frameMat);
+    addBox(g, [1.42, 0.021, 0.029], [0, y + 0.066, z], frameMat);
+    for (let i = 0; i < 8; i++) {
+      const x = -0.61 + i * 0.16;
+      const web = addBox(g, [0.019, 0.13, 0.022], [x + 0.08, y + 0.033, z], frameMat);
+      web.rotation.z = (i % 2 ? -1 : 1) * 1.02;
+    }
+  }
 
   for (const ix of [0.16, 0.32, 0.48]) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.28, 6), bushingMat);
     post.position.set(ix, 0.21, -0.05);
     g.add(post);
+    for (let i = 0; i < 4; i++) {
+      const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.033, 0.012, 8), bushingMat);
+      flange.position.set(ix, 0.145 + i * 0.048, -0.05);
+      g.add(flange);
+    }
   }
 
   // 精致电压状态指示灯柱
@@ -512,7 +604,7 @@ export function createTownFactoryCity(shadowTex: THREE.CanvasTexture): {
 
   // 14 栋错落有致的山谷小镇民居（B3 周边）
   const wallPalette = [0xede5d8, 0xe3d7c3, 0xf2ece1, 0xd9cbb8];
-  const roofPalette = [0xa8432b, 0x8e3328, 0x4b5563, 0xb85d2e, 0x5c4636];
+  const roofPalette = [0x934730, 0x77372d, 0x49535a, 0x9b573a, 0x5c4636];
   const townLayout: [number, number, number, number, number][] = [
     [-3.7, 4.4, 0.52, 0.38, 0.15], [-3.0, 4.6, 0.46, 0.42, -0.1], [-2.3, 4.4, 0.56, 0.36, 0.25],
     [-1.5, 4.5, 0.48, 0.44, -0.05], [-0.8, 4.6, 0.50, 0.38, 0.18], [-3.4, 5.2, 0.48, 0.36, 0.4],
@@ -665,8 +757,20 @@ export function createTownFactoryCity(shadowTex: THREE.CanvasTexture): {
 /**
  * 6. 220 棵高密度实例化森林（松树 + 阔叶树自然混植，零性能压力）+ 沥青公路与跨河拱桥
  */
-export function createForestAndRoads(): THREE.Group {
+export function createForestAndRoads(ruralPole?: THREE.Group): THREE.Group {
   const g = new THREE.Group();
+  const roadCurve2D = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-9.2, 0, 4.72),
+    new THREE.Vector3(-6.2, 0, 4.55),
+    new THREE.Vector3(-3.8, 0, 4.02),
+    new THREE.Vector3(-0.2, 0, 3.92),
+    new THREE.Vector3(3.4, 0, 3.85),
+    new THREE.Vector3(6.9, 0, 3.25),
+    new THREE.Vector3(10.3, 0, 2.35),
+  ]);
+  const roadSteps = 72;
+  const roadHalfW = 0.18;
+  const roadPoints = roadCurve2D.getPoints(roadSteps);
 
   // 220 棵实例化树林（避开水面、建筑区、农田与边界）
   const exclusionZones: { x: number; z: number; rx: number; rz: number }[] = [
@@ -686,25 +790,19 @@ export function createForestAndRoads(): THREE.Group {
   const pineTransforms: { x: number; y: number; z: number; s: number; c: THREE.Color }[] = [];
   const oakTransforms: { x: number; y: number; z: number; s: number; c: THREE.Color }[] = [];
 
-  const pineColors = [0x2a5432, 0x34613a, 0x22462a, 0x3d6b3e];
-  const oakColors = [0x4c7a38, 0x628c3e, 0x7b9642, 0xb88b3a];
+  const pineColors = [0x2d492f, 0x3a5638, 0x304330, 0x476444];
+  const oakColors = [0x48613a, 0x596e3b, 0x6b7645, 0x847647];
+  const terrainClear = (x: number, z: number) => !isInWater(x, z) && !exclusionZones.some((zone) => (
+    Math.hypot((x - zone.x) / zone.rx, (z - zone.z) / zone.rz) < 1.05
+  )) && !roadPoints.some((point) => (point.x - x) ** 2 + (point.z - z) ** 2 < 0.35 ** 2);
 
   // 确定性伪随机网格抖动采样生成 250 棵树
   for (let i = 0; i < 480; i++) {
     const rx = (noise2D(i * 1.73, 0.5) - 0.5) * (BOARD_W - 1.4);
     const rz = (noise2D(0.8, i * 2.19) - 0.5) * (BOARD_D - 1.4);
-    if (isInWater(rx, rz)) continue;
+    if (!terrainClear(rx, rz)) continue;
     const ty = getTerrainHeight(rx, rz);
     if (ty > 2.35) continue; // 山巅裸岩不长树
-
-    let blocked = false;
-    for (const ex of exclusionZones) {
-      if (Math.hypot((rx - ex.x) / ex.rx, (rz - ex.z) / ex.rz) < 1.05) {
-        blocked = true;
-        break;
-      }
-    }
-    if (blocked) continue;
 
     const sc = 0.65 + noise2D(rx * 2.1, rz * 2.1) * 0.65;
     if (ty > 0.75 || i % 3 !== 0) {
@@ -727,18 +825,32 @@ export function createForestAndRoads(): THREE.Group {
     if (pineTransforms.length + oakTransforms.length >= 250) break;
   }
 
+  // Small groves break up the banks and the foreground around the plant road.
+  for (const [cx, cz, width, depth] of [[-7.42, 5.54, 1.23, 0.75], [-10.43, 5.68, 0.83, 0.65], [-5.23, 1.24, 0.8, 1.3], [-7.58, 1.01, 0.67, 0.95]]) {
+    for (let i = 0; i < 13; i++) {
+      const seed = i * 2.35 + cx * 2;
+      const x = cx + (noise2D(seed, cz) - 0.5) * width;
+      const z = cz + (noise2D(cx, seed + 5) - 0.5) * depth;
+      if (!terrainClear(x, z)) continue;
+      if (oakTransforms.some((tree) => Math.hypot(tree.x - x, tree.z - z) < 0.18)) continue;
+      oakTransforms.push({ x, z, y: getTerrainHeight(x, z), s: 0.45 + noise2D(x, z) * 0.45,
+        c: new THREE.Color(oakColors[i % oakColors.length]) });
+    }
+  }
+
   const dummy = new THREE.Object3D();
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4f3522, roughness: 0.92 });
-  const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.86, flatShading: true });
+  const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.94 });
 
   // 实例化针叶松树（树干 + 双层树冠）
   if (pineTransforms.length > 0) {
     const n = pineTransforms.length;
     const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.05, 0.24, 5), trunkMat, n);
-    const lower = new THREE.InstancedMesh(new THREE.ConeGeometry(0.22, 0.52, 6), leafMat, n);
-    const upper = new THREE.InstancedMesh(new THREE.ConeGeometry(0.15, 0.42, 6), leafMat, n);
-    lower.castShadow = true;
-    upper.castShadow = true;
+    const pineProfile = [[0, 0], [0.20, 0.056], [0.152, 0.18], [0.166, 0.2], [0.111, 0.34],
+      [0.12, 0.36], [0.062, 0.51], [0.066, 0.53], [0, 0.70]].map(([x, y]) => new THREE.Vector2(x, y));
+    const crowns = new THREE.InstancedMesh(new THREE.LatheGeometry(pineProfile, 8), leafMat, n);
+    crowns.castShadow = true;
+    crowns.receiveShadow = true;
 
     pineTransforms.forEach((t, idx) => {
       dummy.position.set(t.x, t.y + 0.1 * t.s, t.z);
@@ -747,25 +859,30 @@ export function createForestAndRoads(): THREE.Group {
       dummy.updateMatrix();
       trunks.setMatrixAt(idx, dummy.matrix);
 
-      dummy.position.set(t.x, t.y + 0.36 * t.s, t.z);
+      dummy.position.set(t.x, t.y + 0.15 * t.s, t.z);
+      dummy.scale.set(t.s * (0.91 + idx % 4 * 0.07), t.s, t.s * 0.94);
       dummy.updateMatrix();
-      lower.setMatrixAt(idx, dummy.matrix);
-      lower.setColorAt(idx, t.c);
-
-      dummy.position.set(t.x, t.y + 0.62 * t.s, t.z);
-      dummy.updateMatrix();
-      upper.setMatrixAt(idx, dummy.matrix);
-      upper.setColorAt(idx, t.c);
+      crowns.setMatrixAt(idx, dummy.matrix);
+      crowns.setColorAt(idx, t.c);
     });
-    g.add(trunks, lower, upper);
+    g.add(trunks, crowns);
   }
 
   // 实例化阔叶树（球冠）
   if (oakTransforms.length > 0) {
     const n = oakTransforms.length;
     const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.055, 0.28, 5), trunkMat, n);
-    const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.24, 1), leafMat, n);
+    const canopy = new THREE.SphereGeometry(0.24, 9, 7);
+    const verts = canopy.getAttribute('position');
+    for (let i = 0; i < verts.count; i++) {
+      const x = verts.getX(i), y = verts.getY(i), z = verts.getZ(i);
+      const lump = 0.89 + noise2D(x * 11 + y * 6, z * 10 - y * 7) * 0.23;
+      verts.setXYZ(i, x * lump, y * lump, z * lump);
+    }
+    canopy.computeVertexNormals();
+    const crowns = new THREE.InstancedMesh(canopy, leafMat, n);
     crowns.castShadow = true;
+    crowns.receiveShadow = true;
 
     oakTransforms.forEach((t, idx) => {
       dummy.position.set(t.x, t.y + 0.12 * t.s, t.z);
@@ -783,25 +900,21 @@ export function createForestAndRoads(): THREE.Group {
     g.add(trunks, crowns);
   }
 
-  // 贯穿沙盘的贴地双车道沥青公路带（逐点贴合地形高度，不再压入地表）+ 跨河石拱桥
-  const roadCtrl = [
-    new THREE.Vector3(-9.2, 0, 4.72),
-    new THREE.Vector3(-6.2, 0, 4.55),
-    new THREE.Vector3(-3.8, 0, 4.02),
-    new THREE.Vector3(-0.2, 0, 3.92),
-    new THREE.Vector3(3.4, 0, 3.85),
-    new THREE.Vector3(6.9, 0, 3.25),
-    new THREE.Vector3(10.3, 0, 2.35),
-  ];
-  const roadCurve2D = new THREE.CatmullRomCurve3(roadCtrl);
-  const roadSteps = 72;
-  const roadHalfW = 0.18;
+  if (ruralPole) addRuralFeeder(g, ruralPole, roadCurve2D);
+  const distanceFromRiver = (point: THREE.Vector3) => Math.abs(point.x - riverCenterX(point.z));
+  const crossing = roadPoints.reduce((best, point, i) => distanceFromRiver(point) < distanceFromRiver(roadPoints[best]) ? i : best, 0);
+  const bridgeCenter = roadPoints[crossing];
+  const roadElevation = (x: number, z: number) => {
+    const fromBridge = Math.hypot(x - bridgeCenter.x, z - bridgeCenter.z);
+    const arch = 0.10 * (1 - THREE.MathUtils.smoothstep(fromBridge, 0, 1.05));
+    return Math.max(WATER_LEVEL + 0.23 + arch, getTerrainHeight(x, z) + 0.035);
+  };
   const roadVerts: number[] = [];
   const roadIndices: number[] = [];
 
   for (let i = 0; i <= roadSteps; i++) {
     const t = i / roadSteps;
-    const pt = roadCurve2D.getPoint(t);
+    const pt = roadPoints[i];
     const tan = roadCurve2D.getTangent(t);
     const nx = -tan.z;
     const nz = tan.x;
@@ -809,8 +922,8 @@ export function createForestAndRoads(): THREE.Group {
     const sx = (nx / nLen) * roadHalfW;
     const sz = (nz / nLen) * roadHalfW;
 
-    const yL = Math.max(WATER_LEVEL + 0.25, getTerrainHeight(pt.x - sx, pt.z - sz) + 0.032);
-    const yR = Math.max(WATER_LEVEL + 0.25, getTerrainHeight(pt.x + sx, pt.z + sz) + 0.032);
+    const yL = roadElevation(pt.x - sx, pt.z - sz);
+    const yR = roadElevation(pt.x + sx, pt.z + sz);
     roadVerts.push(pt.x - sx, yL, pt.z - sz);
     roadVerts.push(pt.x + sx, yR, pt.z + sz);
 
@@ -843,7 +956,7 @@ export function createForestAndRoads(): THREE.Group {
     const p1 = roadCurve2D.getPoint(t1);
     const midX = (p0.x + p1.x) * 0.5;
     const midZ = (p0.z + p1.z) * 0.5;
-    const midY = Math.max(WATER_LEVEL + 0.27, getTerrainHeight(midX, midZ) + 0.042);
+    const midY = roadElevation(midX, midZ) + 0.009;
     const len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
     const dash = new THREE.Mesh(new THREE.BoxGeometry(len, 0.008, 0.025), dashMat);
     dash.position.set(midX, midY, midZ);
@@ -851,21 +964,31 @@ export function createForestAndRoads(): THREE.Group {
     g.add(dash);
   }
 
-  // 跨河小石拱桥
-  const bridgeZ = 4.55;
-  const bridgeX = riverCenterX(bridgeZ);
-  const bridge = new THREE.Group();
-  bridge.position.set(bridgeX, WATER_LEVEL + 0.22, bridgeZ);
-  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.85 });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.1, 0.48), stoneMat);
-  deck.castShadow = true;
-  bridge.add(deck);
-  for (const bz of [-0.21, 0.21]) {
-    const parapet = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.12, 0.05), stoneMat);
-    parapet.position.set(0, 0.09, bz);
-    bridge.add(parapet);
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xb3a58e, roughness: 0.91 });
+  const axis = new THREE.Vector3(1, 0, 0);
+  for (let i = Math.max(0, crossing - 4); i < Math.min(roadSteps, crossing + 4); i++) {
+    const a = roadPoints[i].clone();
+    const b = roadPoints[i + 1].clone();
+    a.y = roadElevation(a.x, a.z);
+    b.y = roadElevation(b.x, b.z);
+    const along = b.clone().sub(a);
+    const length = along.length();
+    const normal = new THREE.Vector3(-along.z, 0, along.x).normalize();
+    const middle = a.clone().lerp(b, 0.5);
+    const deck = addBox(g, [length + 0.015, 0.075, 0.47], [middle.x, middle.y - 0.057, middle.z], stoneMat);
+    deck.quaternion.setFromUnitVectors(axis, along.normalize());
+    for (const side of [-0.212, 0.212]) {
+      const edge = middle.clone().addScaledVector(normal, side);
+      const parapet = addBox(g, [length + 0.022, 0.092, 0.043], [edge.x, edge.y + 0.035, edge.z], stoneMat);
+      parapet.quaternion.copy(deck.quaternion);
+    }
   }
-  g.add(bridge);
+  for (const i of [crossing - 2, crossing + 2]) {
+    const foot = roadPoints[i];
+    const ground = getTerrainHeight(foot.x, foot.z);
+    const cap = roadElevation(foot.x, foot.z) - 0.08;
+    if (cap > ground) addBox(g, [0.16, cap - ground, 0.39], [foot.x, (ground + cap) / 2, foot.z], stoneMat);
+  }
 
   return g;
 }

@@ -1,0 +1,1691 @@
+{
+  "environment": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "locale": "zh-CN",
+    "timezone": "Asia/Shanghai"
+  },
+  "browser": {
+    "mode": "launch",
+    "executable_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  "all_labs": [
+    {
+      "step_id": "ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app[data-ready='1']"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "start",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=start]"
+      }
+    },
+    {
+      "step_id": "balance-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "balance-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "balance-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "balance-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "balance-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "balance-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "balance-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pf-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "pf-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "pf-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-pf]"
+      }
+    },
+    {
+      "step_id": "pf-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pf-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "pf-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pf-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "pf-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pf-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "pf-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pu-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "pu-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "pu-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-pu]"
+      }
+    },
+    {
+      "step_id": "pu-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pu-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "pu-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pu-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "pu-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pu-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "pu-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ybus-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "ybus-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "ybus-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-ybus]"
+      }
+    },
+    {
+      "step_id": "ybus-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ybus-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "ybus-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ybus-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "ybus-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ybus-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "ybus-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "drop-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "drop-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "drop-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-drop]"
+      }
+    },
+    {
+      "step_id": "drop-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "drop-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "drop-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "drop-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "drop-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "drop-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "drop-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "nr-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "nr-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "nr-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-nr]"
+      }
+    },
+    {
+      "step_id": "nr-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "nr-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "nr-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "nr-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "nr-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "nr-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "nr-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "n1-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "n1-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "n1-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-n1]"
+      }
+    },
+    {
+      "step_id": "n1-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "n1-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "n1-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "n1-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "n1-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "n1-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "n1-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "uhv-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "uhv-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "uhv-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-uhv]"
+      }
+    },
+    {
+      "step_id": "uhv-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "uhv-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "uhv-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "uhv-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "uhv-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "uhv-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "uhv-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "freq-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "freq-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "freq-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-freq]"
+      }
+    },
+    {
+      "step_id": "freq-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "freq-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "freq-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "freq-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "freq-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "freq-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "freq-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ed-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "ed-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "ed-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-ed]"
+      }
+    },
+    {
+      "step_id": "ed-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ed-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "ed-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ed-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "ed-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "ed-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "ed-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "sc-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "sc-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "sc-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-sc]"
+      }
+    },
+    {
+      "step_id": "sc-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "sc-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "sc-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "sc-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "sc-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "sc-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "sc-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "seq-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "seq-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "seq-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-seq]"
+      }
+    },
+    {
+      "step_id": "seq-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "seq-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "seq-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "seq-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "seq-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "seq-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "seq-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "eac-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "eac-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "eac-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-eac]"
+      }
+    },
+    {
+      "step_id": "eac-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "eac-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "eac-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "eac-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "eac-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "eac-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "eac-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pv-back",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=back]"
+      }
+    },
+    {
+      "step_id": "pv-back-chapters",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": ".chapters .chapter:first-child h4"
+      }
+    },
+    {
+      "step_id": "pv-open",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=link-pv]"
+      }
+    },
+    {
+      "step_id": "pv-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pv-tier-1",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1]"
+      }
+    },
+    {
+      "step_id": "pv-selected-1",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-1][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pv-tier-2",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2]"
+      }
+    },
+    {
+      "step_id": "pv-selected-2",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-2][aria-selected=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "pv-tier-0",
+      "action": "click",
+      "timeout_ms": 15000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0]"
+      }
+    },
+    {
+      "step_id": "pv-selected-0",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=tier-0][aria-selected=true]"
+      },
+      "state": "visible"
+    }
+  ],
+  "features": [
+    {
+      "step_id": "deep-link-ready",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#app[data-ready='1']:not([data-loading]) #hud[data-mode=lab] .goal"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "power-adjust",
+      "action": "press",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=pref]"
+      },
+      "key": "ArrowRight"
+    },
+    {
+      "step_id": "lens-on",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=lens]"
+      }
+    },
+    {
+      "step_id": "lens-checked",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=lens][aria-checked=true]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "lens-off",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=lens]"
+      }
+    },
+    {
+      "step_id": "numbers-open",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=numbers-btn]"
+      }
+    },
+    {
+      "step_id": "numbers-visible",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=numbers]:not([hidden])"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "numbers-close",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=numbers-btn]"
+      }
+    },
+    {
+      "step_id": "hint",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=hint]"
+      }
+    },
+    {
+      "step_id": "task-fold",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=task-fold]"
+      }
+    },
+    {
+      "step_id": "task-folded",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=task-fold][aria-expanded=false]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "task-unfold",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=task-fold]"
+      }
+    },
+    {
+      "step_id": "sandbox-open",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=sandbox]"
+      }
+    },
+    {
+      "step_id": "sandbox-active",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#hud[data-sandbox='1']"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "sandbox-close",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=sandbox]"
+      }
+    },
+    {
+      "step_id": "photo-open",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=photo]"
+      }
+    },
+    {
+      "step_id": "photo-visible",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=photo-bar]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "photo-close",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=photo-exit]"
+      }
+    },
+    {
+      "step_id": "settings-open",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=settings]"
+      }
+    },
+    {
+      "step_id": "settings-visible",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=settings-modal]"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "settings-close",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=modal-close]"
+      }
+    },
+    {
+      "step_id": "hide-interface",
+      "action": "press",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=hide]"
+      },
+      "key": "h"
+    },
+    {
+      "step_id": "interface-hidden",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#hud.hidden-ui"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "show-interface",
+      "action": "press",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "body"
+      },
+      "key": "h"
+    },
+    {
+      "step_id": "interface-shown",
+      "action": "wait_for",
+      "timeout_ms": 20000,
+      "locator": {
+        "kind": "css",
+        "selector": "#hud:not(.hidden-ui)"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "reset-lab",
+      "action": "click",
+      "timeout_ms": 10000,
+      "locator": {
+        "kind": "css",
+        "selector": "[data-testid=retry]"
+      }
+    }
+  ],
+  "mobile": {
+    "environment": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "locale": "zh-CN",
+      "timezone": "Asia/Shanghai"
+    },
+    "start_url": {
+      "url": "http://127.0.0.1:5188/",
+      "query": [
+        {
+          "name": "phone",
+          "value": {
+            "source": "literal",
+            "value": "1"
+          }
+        }
+      ]
+    },
+    "actions": [
+      {
+        "step_id": "phone-ready",
+        "action": "wait_for",
+        "timeout_ms": 20000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=phone-enter]"
+        },
+        "state": "visible"
+      },
+      {
+        "step_id": "phone-enter",
+        "action": "click",
+        "timeout_ms": 15000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=phone-enter]"
+        }
+      },
+      {
+        "step_id": "phone-dismissed",
+        "action": "wait_for",
+        "timeout_ms": 20000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=phone]"
+        },
+        "state": "hidden"
+      },
+      {
+        "step_id": "app-ready",
+        "action": "wait_for",
+        "timeout_ms": 20000,
+        "locator": {
+          "kind": "css",
+          "selector": "#app[data-ready='1']"
+        },
+        "state": "visible"
+      },
+      {
+        "step_id": "start",
+        "action": "click",
+        "timeout_ms": 15000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=start]"
+        }
+      },
+      {
+        "step_id": "mobile-lab-ready",
+        "action": "wait_for",
+        "timeout_ms": 20000,
+        "locator": {
+          "kind": "css",
+          "selector": "#app:not([data-loading]) #hud[data-mode=lab] .goal"
+        },
+        "state": "visible"
+      },
+      {
+        "step_id": "mobile-hint",
+        "action": "click",
+        "timeout_ms": 15000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=hint]"
+        }
+      },
+      {
+        "step_id": "mobile-task-fold",
+        "action": "click",
+        "timeout_ms": 15000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=task-fold]"
+        }
+      },
+      {
+        "step_id": "mobile-task-folded",
+        "action": "wait_for",
+        "timeout_ms": 20000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=task-fold][aria-expanded=false]"
+        },
+        "state": "visible"
+      },
+      {
+        "step_id": "mobile-task-unfold",
+        "action": "click",
+        "timeout_ms": 15000,
+        "locator": {
+          "kind": "css",
+          "selector": "[data-testid=task-fold]"
+        }
+      }
+    ]
+  }
+}
